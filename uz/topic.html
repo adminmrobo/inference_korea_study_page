@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inference engineering mavzusi haqida</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Inference engineering nima ekani, kitobning sakkiz bobi xaritasi, token yaratish tajribasi, asosiy atamalar va oʻn ta maqola.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/board.css">
+<style>
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:end}
+.hero-grid img{width:100%;max-width:220px;justify-self:center;filter:drop-shadow(4px 5px 0 rgba(42,18,87,.25))}
+
+/* 학습 vs 추론 */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
+.vs .card{padding:18px 20px}
+.vs .card h3{margin:0 0 4px;font-size:23px}
+.vs .card .px{font-size:12px;color:var(--muted)}
+.vs .card ul{margin:8px 0 0;padding-left:20px}
+.vs .mid{display:grid;place-items:center;font-family:var(--display);font-size:28px;color:var(--pink-ink)}
+.vs .infer{background:var(--yolk);color:var(--yolk-ink)}
+.vs .infer .px{color:var(--yolk-ink)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.tri div{border:3px dashed var(--line);border-radius:14px;padding:12px 16px}
+.tri b{font-family:var(--display);font-weight:400;font-size:20px;display:block}
+.tri span{font-size:14.5px;color:var(--muted)}
+
+/* 실험실 */
+.lab{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;overflow:hidden}
+.lab .ctl{padding:18px 20px;border-right:3px solid var(--line);background:var(--bg2);display:grid;gap:14px;align-content:start}
+.lab label{display:grid;gap:2px;font-size:14.5px}
+.lab label .v{font-family:var(--px);font-size:13px;color:var(--teal-ink)}
+.lab label small{color:var(--muted);font-size:12.5px;line-height:1.45}
+.lab input[type=range]{width:100%;accent-color:var(--pink)}
+.lab .out{padding:18px 20px;display:grid;gap:14px;min-width:0}
+.pipe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.pipe img{width:46px}
+.bar{height:16px;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%;width:0;background:var(--teal)}
+.bar.dec i{background:var(--pink)}
+.pipe .lb{grid-column:2;font-family:var(--px);font-size:12px;color:var(--muted);margin-top:-6px}
+.speech{min-height:84px;border:3px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;background:var(--panel);font-size:15px;line-height:1.6}
+.speech .tk{background:var(--chip);color:var(--chip-ink);border-radius:5px;padding:0 2px;margin-right:2px}
+.speech .tk.new{background:var(--yolk);color:var(--yolk-ink)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{border:2.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}
+.metric b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.metric span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+.chartbox{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.chartbox h4{margin:0;font-size:16px}
+.chartbox p{margin:0;font-size:13px;color:var(--muted)}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox text{font-family:var(--px);font-size:11px;fill:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+/* 책 지도 */
+.chmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.chc{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.chc .no{font-family:var(--display);font-size:38px;line-height:1;color:var(--pink-ink)}
+.chc h3{margin:0;font-size:20px}
+.chc h3 small{display:block;font-family:var(--body);font-size:13.5px;color:var(--muted)}
+.chc p{margin:0;font-size:14px}
+.chc ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.chc .foot{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+.chc .foot a{font-family:var(--px);font-size:12px;text-decoration:none;background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:1px 9px}
+
+/* 용어 */
+.gloss-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.gloss-tools input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:999px;padding:6px 16px;min-width:0;flex:1;max-width:420px}
+.gloss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:980px){.gloss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.gloss{grid-template-columns:minmax(0,1fr)}}
+.term{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.term h3{margin:0;font-size:19px}
+.term h3 small{font-family:var(--px);font-size:11.5px;color:var(--muted);margin-left:6px}
+.term p{margin:0;font-size:14.5px}
+.term .chick{font-size:13.5px;color:var(--muted);border-top:2px dashed var(--dash);padding-top:6px}
+.term .chick b{font-family:var(--px);font-size:11.5px;color:#B07A00}
+:root[data-theme="dark"] .term .chick b{color:var(--yolk)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .term .chick b{color:var(--yolk)}}
+.term .foot a{font-family:var(--px);font-size:11.5px}
+
+/* 논문 */
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.paper{padding:14px 18px;display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:start}
+.paper .yr{font-family:var(--px);font-size:12px;text-align:center;background:var(--band);color:#FFF4CF;border-radius:8px;padding:6px 0;line-height:1.3}
+.paper .yr b{display:block;font-family:var(--display);font-weight:400;font-size:20px;color:var(--yolk)}
+.paper h3{margin:0;font-size:18px}
+.paper .t{margin:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.paper .why{margin:6px 0 0;font-size:14.5px}
+.vids{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.vids li{border:2.5px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--panel)}
+.vids small{font-family:var(--px);color:var(--muted);font-size:11.5px;display:block}
+
+@media (max-width:980px){.chmap{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:minmax(0,1fr)}.lab .ctl{border-right:0;border-bottom:3px solid var(--line)}}
+@media (max-width:700px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}.hero-grid img{max-width:150px}
+  .vs{grid-template-columns:minmax(0,1fr)}.vs .mid{font-size:22px}
+  .tri{grid-template-columns:minmax(0,1fr)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chmap,.shelf{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<!-- px-fix v1 --><style id="px-fix">img{image-rendering:auto!important}</style><script id="px-fix-js">(function(){var R=window.ResizeObserver;function f(i){var n=i.naturalWidth,w=i.getBoundingClientRect().width;if(!n||!w)return;var s=w*(window.devicePixelRatio||1)/n;i.style.setProperty("image-rendering",s>=1.95?"pixelated":"auto","important")}var ro=R?new R(function(es){es.forEach(function(e){f(e.target)})}):null;function a(i){if(i.__px)return;i.__px=1;i.addEventListener("load",function(){f(i)});if(ro)ro.observe(i);f(i)}function all(r){(r||document).querySelectorAll&&(r||document).querySelectorAll("img").forEach(a)}function go(){all();if(window.MutationObserver)new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")a(n);else all(n)})})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",function(){document.querySelectorAll("img").forEach(f)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script><!-- /px-fix --><!-- lab-kg:head -->
+<meta name="citation_title" content="Inference engineering mavzusi haqida">
+<meta name="dc.title" content="Inference engineering mavzusi haqida">
+<meta name="dc.date" content="2026-11-24">
+<meta name="dc.language" content="ko">
+<meta name="dc.type" content="InteractiveResource">
+<meta name="citation_author" content="Ahn Sangsun">
+<meta name="dcterms.isPartOf" content="Inference Korea o‘quv guruhi bordi">
+<!-- /lab-kg:head -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap"><style data-i18n-font>body,button,input,select,textarea{font-family:"IBM Plex Sans",system-ui,sans-serif}</style>
+<style id="i18n-wrap">p,li,td,th,dd,dt,h1,h2,h3,h4,h5,h6,figcaption,label,button,summary,a,span,b,strong,em,i{overflow-wrap:anywhere}img,svg,canvas,video,iframe{max-width:100%}@media (max-width:760px){table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav,[role=tablist],.tabs,.chips,.btns,.toolbar{flex-wrap:wrap}body *{min-width:0}span,b,strong,em,label,.chip,.logo,.brand{white-space:normal}b,i,strong,p,li{white-space:normal!important}nav{max-width:100vw;overflow-x:auto}}</style></head>
+<body>
+<div class="top">
+  <div class="ticker" role="status"><span class="lamp" aria-hidden="true"></span><div class="run"><span id="tickerText">Inference Korea · har shanba kuni kechqurun soat 8 · Zoom</span></div></div>
+  <div class="navbar"><div class="wrap">
+    <a class="brand" href="index.html"><img src="../assets/img/chick-core.webp" alt=""><span>Inference Korea <small>Jo‘ja xulosa laboratoriyasi</small></span></a>
+    <nav class="nav" aria-label="O‘quv bordi">
+      <a href="index.html"><span class="n">01</span>Brifing</a>
+      <a href="schedule.html"><span class="n">02</span>Jadval</a>
+      <a href="topic.html"><span class="n">03</span>Mavzu bo‘yicha</a>
+      <a href="guide.html"><span class="n">04</span>Guruh qo‘llanmasi</a>
+    </nav>
+  </div></div>
+</div>
+
+<header class="hero page-hero">
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">MAVZU · Peakkore taqdim etadi</span>
+      <h1>Inference engineering nima?</h1>
+      <p class="lede">Modelni <b>yaratish</b> trening boʻlsa, yaratilgan modelni odamlarning soʻroviga <b>tez, arzon va aniq</b> javob berishga oʻrgatish inference engineering'dir. GPU tanlash, inference engine sozlamalari, kvantlash va kesh, joylashtirish va avtomatik kengaytirish — bularning hammasi shu yerga kiradi.</p>
+    </div>
+    <img src="../assets/img/chick-core.webp" alt="Ko‘kragida xotira yuragi bo‘lgan katta jo‘ja Piyp-Kor">
+  </div>
+</header>
+
+<main>
+<section aria-labelledby="vs-h"><div class="wrap">
+  <div class="sec-h"><h2 id="vs-h">Trening va inference</h2><span class="tag">0-bob · 1-dars</span></div>
+  <p class="sub">Bir xil model boʻlsa ham ishi turlicha. Trening kamdan-kam, bir marta katta koʻlamda boʻladi. Inference esa xizmat ishlab turgan vaqtda har bir soʻrov bilan doimiy davom etadi.</p>
+  <div class="vs">
+    <div class="card"><span class="px">TRAINING</span><h3>Trening: jujalar maktabi</h3><ul><li>Maʼlumotlarni koʻrib vaznlarni (modelning bilimini) yaratadi</li><li>Haftalab davom etadigan katta ish, bir necha marta bajariladi</li><li>Qanchalik yaxshi oʻrgangani (sifat) muhim</li></ul></div>
+    <div class="mid" aria-hidden="true">→</div>
+    <div class="card infer"><span class="px">INFERENCE</span><h3>Inference: amalda chirillash</h3><ul><li>Belgilangan vaznlar bilan har bir kirish uchun javob yaratadi</li><li>Har bir soʻrov kelganda, bir vaqtda koʻp odamga</li><li>Qanchalik tez, qanchalik arzon va qanchalik aniq</li></ul></div>
+  </div>
+  <div class="tri">
+    <div><b>Tezlik</b><span>Birinchi harf qachon chiqadi (TTFT), keyin qanchalik tez davom etadi (soniyasiga tokenlar)</span></div>
+    <div><b>Xarajat</b><span>Bitta GPU bilan nechta mehmonni qabul qilish mumkin (oʻtkazuvchanlik), boʻsh turgan GPU bormi</span></div>
+    <div><b>Sifat</b><span>Tezlashtirish uchun kamaytirilgan aniqlik va yorliqlar javobni buzmadimi</span></div>
+  </div>
+  <p class="note" style="margin-top:12px">Kitobning 1-bobi shu nuqtadan boshlanadi. Uchala narsani ham eng yuqori darajaga koʻtarib boʻlmaydi, shuning uchun avval oʻz xizmatingizga mos muvozanatni belgilash kerak.</p>
+</div></section>
+
+<section aria-labelledby="lab-h"><div class="wrap">
+  <div class="sec-h"><h2 id="lab-h">Peakkore laboratoriyasi</h2><span class="tag">PREFILL · DECODE · BATCH</span></div>
+  <p class="sub">Mehmonning savolini Frigo bir lomaga yutadi (prefill), Deko esa bittadan javob beradi (decode). Koʻproq mehmon qabul qilinsa GPU uchun foyda oshadi, lekin bitta mehmon kutadigan vaqt uzayadi. Chiziqlarni siljiting va "Chirillashni boshlash"ni bosing.</p>
+  <div class="card lab">
+    <div class="ctl">
+      <label for="inTok">Savol uzunligi (kirish tokenlari) <span class="v" id="inTokV"></span><input id="inTok" type="range" min="100" max="8000" step="100" value="1000"><small>Qanchalik uzun boʻlsa, Frigo yutishi shuncha uzoq davom etadi → birinchi harf kechikadi</small></label>
+      <label for="outTok">Javob uzunligi (chiqish tokenlari) <span class="v" id="outTokV"></span><input id="outTok" type="range" min="20" max="1000" step="10" value="300"><small>Deko bir vaqtda bitta token beradi. Uzunlashgan sari umumiy vaqt ortadi</small></label>
+      <label for="batch">Bir vaqtdagi mehmonlar soni (batch hajmi) <span class="v" id="batchV"></span><input id="batch" type="range" min="1" max="64" step="1" value="8"><small>Birga qayta ishlansa GPU oʻtkazuvchanligi oshadi, lekin har bir qadam sekinlashadi</small></label>
+      <button class="btn" type="button" id="play">▶ Chirillashni boshlash</button>
+    </div>
+    <div class="out">
+      <div class="pipe">
+        <img src="../assets/img/chick-pre.webp" alt="Frigo"><div class="bar" aria-hidden="true"><i id="pBar"></i></div><span class="lb">Prefill: savolning hammasini bir vaqtda qayta ishlash (hisoblash bir joyga toʻplanadi)</span>
+        <img src="../assets/img/chick-deco.webp" alt="Deko"><div class="bar dec" aria-hidden="true"><i id="dBar"></i></div><span class="lb">Decode: bittadan token yaratish (har safar vaznlar va KV keshni xotiradan oʻqiydi)</span>
+      </div>
+      <div class="speech" id="speech" aria-live="polite"><span style="color:var(--muted)">"Chirillashni boshlash"ni bossangiz Peakkore javob bera boshlaydi.</span></div>
+      <div class="metrics">
+        <div class="metric"><b id="mTtft">–</b><span>Birinchi tokengacha (TTFT)</span></div>
+        <div class="metric"><b id="mItl">–</b><span>Tokenlar orasidagi interval</span></div>
+        <div class="metric"><b id="mTot">–</b><span>Bitta mehmon oladigan umumiy vaqt</span></div>
+        <div class="metric"><b id="mThr">–</b><span>GPU umumiy oʻtkazuvchanligi (token/soniya)</span></div>
+      </div>
+      <div class="chartbox">
+        <h4>Mehmonlar sonini oshirsak?</h4>
+        <p><span style="color:var(--pink-ink)">●</span> Umumiy oʻtkazuvchanlik (chap shkala) <span style="color:var(--teal-ink);margin-left:8px">●</span> Bitta mehmonning umumiy vaqti (oʻng shkala) · vertikal chiziq — hozirgi batch</p>
+        <svg id="chart" viewBox="0 0 520 210" role="img" aria-label="Batch hajmiga qarab oʻtkazuvchanlik va kechikish grafigi"></svg>
+      </div>
+      <p class="note">Tushuntirish uchun model. Raqamlar hisoblashni soddalashtirib tuzilgan, shuning uchun haqiqiy GPU, model va enjindan farq qiladi. Raqamlardan koʻra <b>shaklga</b> qarang: batchni oshirsak oʻtkazuvchanlik keskin oshadi, bitta mehmonning kutish vaqti esa sekin ortadi. Batafsil hisoblar 2-darsda (2.2), 3-darsda (2.4) va 9-darsda (batch va avtomatik kengaytirish) koʻrib chiqiladi.</p>
+    </div>
+  </div>
+</div></section>
+
+<section aria-labelledby="map-h"><div class="wrap">
+  <div class="sec-h"><h2 id="map-h">Kitob xaritasi</h2><span class="tag">0-bob ~ 7-bob</span></div>
+  <p class="sub">Sakkiz bobni 10 darsga boʻlib oʻqiymiz. Har bobni qaysi darsda oʻqishni bosib, jadvalga oʻtishingiz mumkin.</p>
+  <div class="chmap" id="chmap"></div>
+</div></section>
+
+<section aria-labelledby="g-h"><div class="wrap">
+  <div class="sec-h"><h2 id="g-h">Atamalar kartasi</h2><span class="tag">Yordamchi doktordan olib kelgan toʻplam</span></div>
+  <p class="sub">Birinchi qarashda chalkash tuyuladigan soʻzlar. Kitobning A ilovasida (Inference Glossary) yana koʻp atama bor.</p>
+  <div class="gloss-tools"><input id="q" type="search" placeholder="Atama qidirish (masalan: kesh, TTFT, kvantlash)" aria-label="Atama qidirish"><span class="px" style="font-size:13px;color:var(--muted)" id="qn"></span></div>
+  <div class="gloss" id="gloss"></div>
+</div></section>
+
+<section aria-labelledby="p-h"><div class="wrap">
+  <div class="sec-h"><h2 id="p-h">Oʻnta maqola</h2><span class="tag">Maqola taqdimoti uchun</span></div>
+  <p class="sub">Har darsga bittadan. Eski klassiklardan (Roofline, Transformer) bugungi inference enjinlari asoslarigacha (PagedAttention, SGLang, Orca) va baholash hamda xavfsizlik maqolalarigacha davom etadi.</p>
+  <div class="shelf" id="shelf"></div>
+  <h3 style="font-size:22px;margin:30px 0 10px">Qoʻshimcha videolar</h3>
+  <ul class="vids" id="vids"></ul>
+</div></section>
+</main>
+
+<!-- lab-kg:body -->
+<section class="kgx kgx-sec" id="kg"><div class="kgx-wrap">
+<h2>Bilimlar indeksi — bu sahifadan izlab topish</h2>
+<p class="kgx-sub">Bu sahifadagi tushunchalar, usullar, biologik mosliklar, da’volar va ochiq savollar bir joyga jamlangan. Qidiring, bandni bosib qo‘shni aloqalarni ko‘ring, "Matnga o‘tish" orqali asl bo‘limga qayting.</p>
+<div id="kg-mount"></div>
+</div></section>
+<section class="kgx kgx-sec" id="export"><div class="kgx-wrap">
+<h2>Ontologiya va bibliografiya toʻplami — bu sahifadagi bilimni olib ketish</h2>
+<p class="kgx-sub">Bilimlar indeksini manbalari bilan fayl sifatida yuklab oling. Zotero (BibTeX·RIS), Protégé (Turtle), Neo4j·Gephi (CSV), bir nechta sahifani birlashtirish (kg.json) uchun ishlatiladi.</p>
+<div id="export-mount"></div>
+</div></section>
+<script type="application/json" id="kg-raw">{"version": "1.0", "page": "topic", "nodes": [{"id": "lab:concept/inference", "type": "Concept", "label": {"ko": "추론", "en": "inference", "uz": "Inference"}, "page": "topic", "anchor": "#vs-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["stats", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "생성 AI 모델을 서비스에서 돌리는 과정.", "uz": "Generativ AI modelini xizmatda ishga tushirish jarayoni."}}, {"id": "lab:concept/inference-engineering", "type": "Concept", "label": {"ko": "추론 엔지니어링", "en": "inference engineering", "uz": "Xulosa muhandisligi"}, "page": "topic", "anchor": "#kg", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.", "uz": "CUDA’dan Kubernetes’gacha — generativ AI xizmatini tezroq, arzonroq va barqarorroq qilish ishi."}}, {"id": "lab:concept/inference-engine", "type": "Concept", "label": {"ko": "추론 엔진", "en": "Inference engine", "uz": "Inference engine"}, "page": "topic", "anchor": "#p-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "mentioned", "domain": ["ai", "ml", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.", "uz": "Qoidalarni faktlar bilan solishtirib, xulosani bog‘lab boradigan qurilma."}}, {"id": "lab:topic/rule-vs-learning", "type": "Topic", "label": {"ko": "규칙 기반 vs 학습 기반", "en": "Rule-based vs learned systems", "uz": "Qoida asosidagi va o‘rganishga asoslangan"}, "page": "topic", "anchor": "#kg", "level": 1, "status": "known", "confidence": "high", "coverage": "mentioned", "domain": ["ai"], "match": []}], "edges": [{"s": "lab:concept/inference-engine", "p": "lab:broader", "o": "lab:topic/rule-vs-learning", "anchor": "#p-h", "confidence": "medium"}, {"s": "lab:concept/inference", "p": "lab:prerequisiteOf", "o": "lab:concept/inference-engineering", "anchor": "#vs-h", "confidence": "medium", "note": "다른 해설 페이지에서 확인된 관계"}]}</script>
+<script type="application/ld+json" id="kg-ld">{"@context":{"@vocab":"urn:lab:","lab":"urn:lab:","skos":"http://www.w3.org/2004/02/skos/core#","schema":"https://schema.org/","dct":"http://purl.org/dc/terms/","prov":"http://www.w3.org/ns/prov#","rdfs":"http://www.w3.org/2000/01/rdf-schema#"},"@graph":[{"@id":"urn:lab:page/04","@type":["schema:LearningResource","schema:WebPage"],"schema:name":"추론 엔지니어링 주제 안내","schema:dateCreated":"2026-11-24","schema:version":"1.1","dct:isPartOf":"Inference Korea 스터디 보드","schema:about":[{"@id":"lab:concept/inference"},{"@id":"lab:concept/inference-engineering"},{"@id":"lab:concept/inference-engine"}],"schema:educationalLevel":"입문~중급","dct:source":[]},{"@id":"lab:concept/inference","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론","@language":"ko"},{"@value":"inference","@language":"en"}],"skos:definition":[{"@value":"생성 AI 모델을 서비스에서 돌리는 과정.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#vs-h","lab:prerequisiteOf":[{"@id":"lab:concept/inference-engineering"}]},{"@id":"lab:concept/inference-engineering","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔지니어링","@language":"ko"},{"@value":"inference engineering","@language":"en"}],"skos:definition":[{"@value":"CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#kg"},{"@id":"lab:concept/inference-engine","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔진","@language":"ko"},{"@value":"Inference engine","@language":"en"}],"skos:definition":[{"@value":"규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#p-h","lab:broader":[{"@id":"lab:topic/rule-vs-learning"}],"skos:broader":[{"@id":"lab:topic/rule-vs-learning"}]},{"@id":"lab:topic/rule-vs-learning","@type":["lab:Topic","skos:Concept"],"skos:prefLabel":[{"@value":"규칙 기반 vs 학습 기반","@language":"ko"},{"@value":"Rule-based vs learned systems","@language":"en"}],"lab:level":1,"lab:status":"known","lab:confidence":"high","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#kg"}]}</script>
+<script type="application/json" id="refs-csl">[]</script>
+<script type="application/json" id="page-meta">{"title": "Inference engineering mavzusi haqida", "number": "04", "series": "Inference Korea o‘quv guruhi bordi", "date": "2026-11-24", "version": "1.1", "creator": [{"name": "안상선", "role": "author"}], "contributor": [{"name": "AI 보조 제작", "role": "assistant"}], "about": ["lab:concept/inference", "lab:concept/inference-engineering", "lab:concept/inference-engine"], "basedOn": [], "educationalLevel": "입문~중급", "license": "", "url": "https://adminmrobo.github.io/inference_korea_study_page/topic.html", "registry": "KG_00_registry 0.3", "seeAlso": "", "suggestedCitation": "Ahn Sangsun (2026). Inference engineering mavzusi haqida. Inference Korea oʻquv paneli, v1.1.", "title_ko": "추론 엔지니어링 주제 안내", "series_ko": "Inference Korea 스터디 보드", "suggestedCitation_ko": "안상선 (2026). 추론 엔지니어링 주제 안내. Inference Korea 스터디 보드, v1.1.", "language": ["uz"], "translationOf": "topic.html"}</script>
+<!-- /lab-kg:body -->
+<footer><div class="wrap">
+  <p>Darslik: <a href="https://www.baseten.co/inference-engineering/" target="_blank" rel="noopener">Kiely, P. (2026). Inference engineering. Baseten Books.</a> Bob nomlari va boʻlim sarlavhalari darslikning onlayn nashriga asoslangan. Oʻxshatishlar va laboratoriya raqamlari bu boshqaruv panelida tushuntirish uchun tuzilgan.</p>
+  <p><span class="sync" data-sync></span></p>
+  <p class="credit" data-credit>Sahifa muallifi Reon Ahn (Ahn, Sang-Sun) · aloqa sangsun.ahn@m-robo.com · uy sahifasi <a href="https://www.ahnboat.xyz" target="_blank" rel="noopener">www.ahnboat.xyz</a></p>
+</div></footer>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/board.js"></script>
+<script>
+(function(){
+  var B=window.Board,S=B.S,esc=B.esc;
+
+  /* ---------- 실험실 (설명용 모형) ---------- */
+  var $=function(id){return document.getElementById(id);};
+  function model(inp,out,b){
+    var prefill=25+inp*b/40;                       // ms, 계산량 ∝ 입력 토큰 × 손님 수
+    var step=18+0.4*b+0.00025*b*(inp+out/2);       // ms, 가중치 읽기 + 배치 오버헤드 + KV 캐시 읽기
+    var total=prefill+out*step;
+    return {ttft:prefill,step:step,total:total,thr:b*out/(total/1000)};
+  }
+  function fmtMs(ms){return ms<1000?Math.round(ms)+'ms':(ms/1000).toFixed(ms<10000?2:1)+'s';}
+  function readUI(){
+    var i=+$('inTok').value,o=+$('outTok').value,b=+$('batch').value;
+    $('inTokV').textContent=i.toLocaleString()+' token';$('outTokV').textContent=o.toLocaleString()+' token';$('batchV').textContent=b+'kishi';
+    return {i:i,o:o,b:b};
+  }
+  function showMetrics(){
+    var u=readUI(),m=model(u.i,u.o,u.b);
+    $('mTtft').textContent=fmtMs(m.ttft);$('mItl').textContent=fmtMs(m.step);$('mTot').textContent=fmtMs(m.total);$('mThr').textContent=Math.round(m.thr).toLocaleString();
+    drawChart(u);
+  }
+  function drawChart(u){
+    var W=520,H=210,L=52,R=52,T=12,Bt=34,xs=[],i;
+    for(i=1;i<=64;i++)xs.push(i);
+    var thr=xs.map(function(b){return model(u.i,u.o,b).thr;}),lat=xs.map(function(b){return model(u.i,u.o,b).total/1000;});
+    function nice(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+    var tMax=nice(Math.max.apply(null,thr)),lMax=nice(Math.max.apply(null,lat));
+    var X=function(b){return L+(b-1)/63*(W-L-R);},Yt=function(v){return T+(1-v/tMax)*(H-T-Bt);},Yl=function(v){return T+(1-v/lMax)*(H-T-Bt);};
+    var g='';
+    for(i=0;i<=4;i++){var y=T+i/4*(H-T-Bt);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--dash)" stroke-width="1" opacity=".6"/>'+
+      '<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(tMax*(1-i/4)).toLocaleString()+'</text>'+
+      '<text x="'+(W-R+6)+'" y="'+(y+4)+'">'+(function(v){return Number.isInteger(v)?v:v.toFixed(1);})(lMax*(1-i/4))+'s</text>';}
+    [1,16,32,48,64].forEach(function(b){g+='<text x="'+X(b)+'" y="'+(H-Bt+16)+'" text-anchor="middle">'+b+'</text>';});
+    g+='<text x="'+((L+W-R)/2)+'" y="'+(H-4)+'" text-anchor="middle">Bir vaqtdagi mehmonlar soni</text>';
+    var pt=xs.map(function(b,k){return X(b)+','+Yt(thr[k]);}).join(' '),pl=xs.map(function(b,k){return X(b)+','+Yl(lat[k]);}).join(' ');
+    g+='<polygon points="'+X(1)+','+(H-Bt)+' '+pt+' '+X(64)+','+(H-Bt)+'" fill="var(--pink)" opacity=".12"/>';
+    g+='<polyline points="'+pt+'" fill="none" stroke="var(--pink)" stroke-width="3"/>';
+    g+='<polyline points="'+pl+'" fill="none" stroke="var(--teal)" stroke-width="3" stroke-dasharray="7 5"/>';
+    var cx=X(u.b);
+    g+='<line x1="'+cx+'" x2="'+cx+'" y1="'+T+'" y2="'+(H-Bt)+'" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yt(thr[u.b-1])+'" r="5.5" fill="var(--pink)" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yl(lat[u.b-1])+'" r="5.5" fill="var(--teal)" stroke="var(--line)" stroke-width="2"/>';
+    $('chart').innerHTML=g;
+  }
+  var WORDS='Inference — oʻqitilgan modelga kirish berib har bir soʻrovga javob olish. Tez, arzon va aniq boʻlishi uchun uchala narsa birga sozlanadi. Savol uzun boʻlsa birinchi harf kechikadi, javob uzun boʻlsa tugash vaqti oshadi. Mehmonlar koʻp boʻlsa GPU band boʻladi, lekin har biri biroz koʻproq kutadi. Shu sababli keshdan foydalanamiz, aniqlikni kamaytiramiz va ishni boʻlamiz. Chirr!'.split(' ');
+  var timer=null;
+  function play(){
+    clearTimeout(timer);
+    var u=readUI(),m=model(u.i,u.o,u.b),sp=$('speech'),pb=$('pBar'),db=$('dBar');
+    var show=Math.min(u.o,40),scale=Math.min(1,2200/m.ttft); // 화면용으로 시간을 줄여 보여 줌
+    pb.style.transition='none';db.style.transition='none';pb.style.width='0';db.style.width='0';
+    sp.innerHTML='<span style="color:var(--muted)">Frigo savolni '+u.i.toLocaleString()+'token yutmoqda…</span>';
+    $('play').disabled=true;
+    setTimeout(function(){
+      var pt=Math.max(300,m.ttft*scale);
+      pb.style.transition='width '+pt+'ms linear';pb.style.width='100%';
+      timer=setTimeout(function(){
+        sp.innerHTML='';var k=0,gap=Math.max(45,Math.min(260,m.step*3));
+        (function next(){
+          var old=sp.querySelector('.new');if(old)old.classList.remove('new');
+          if(k<show){
+            var s=document.createElement('span');s.className='tk new';s.textContent=WORDS[k%WORDS.length];sp.appendChild(s);sp.appendChild(document.createTextNode(' '));
+            k++;db.style.transition='width '+gap+'ms linear';db.style.width=(k/show*100)+'%';timer=setTimeout(next,gap);
+          }else{
+            if(u.o>show){var e=document.createElement('span');e.style.color='var(--muted)';e.textContent='… (qolgan '+(u.o-show)+'token qisqartirildi)';sp.appendChild(e);}
+            $('play').disabled=false;
+          }
+        })();
+      },pt);
+    },30);
+  }
+  ['inTok','outTok','batch'].forEach(function(id){$(id).addEventListener('input',showMetrics);});
+  $('play').addEventListener('click',play);
+  showMetrics();
+
+  /* ---------- 책 지도 ---------- */
+  var CH_DESC={0:'Inference nima va nega hozir muhimligi, kitobning umumiy fikri.',1:'Optimallashdan oldin "eng yaxshi" mezonini belgilang: ilova turi, model tanlovi, kechikish va oʻtkazuvchanlikni oʻlchash.',2:'LLM tokenlarni bittadan, tasvir modeli shovqinni tozalab borib yaratadi. Tor joyni hisoblash va attention optimallashtirish.',3:'Inference tezlatgichlar ustida ishlaydi. GPU tuzilishi va avlodlari, instansiyalar, boshqa tezlatgichlar, lokal inference.',4:'Apparatdan tezroq oʻzgaradigan dasturiy taʼminot. CUDAdan inference enjinlari, Dynamo, benchmarklar va yuk sinovigacha.',5:'Tezlik usullarni bir-birining ustiga qoʻyishdan keladi: kvantlash, spekulyativ dekodlash, kesh, parallellashtirish, bosqichlarni ajratish.',6:'Matndan tashqarida: vision-til, embeddinglar, nutqni tanish va sintez qilish, tasvir va video yaratish.',7:'Haqiqiy koʻlamda ishlatishdagi muammolar: konteynerlar, avtomatik kengaytirish, multi-cloud, sinov va joylashtirish, mijoz kodi.'};
+  $('chmap').innerHTML=S.chapters.map(function(c){
+    var ss=S.sessions.filter(function(s){return s.chapters.indexOf(c.no)>=0;});
+    return '<article class="card chc"><span class="no">'+c.no+'</span><h3>'+esc(c.en)+'<small>'+esc(B.chName(c))+'</small></h3><p>'+esc(CH_DESC[c.no])+'</p>'+
+      (c.sections.length?'<ul>'+c.sections.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
+      '<div class="foot">'+ss.map(function(s){return '<a href="schedule.html#s'+s.no+'">'+s.no+'Mashg‘ulot · '+B.fmtDate(s).split(' (')[0].split('（')[0]+'</a>';}).join('')+'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">Asl matn ↗</a></div></article>';
+  }).join('');
+
+  /* ---------- 용어 ---------- */
+  var G=[
+    ['Inference','Inference','Oʻrgatilgan modelga kirish berib chiqish olish. Xizmat xarajatining asosiy qismi shu yerda sarflanadi.','Maktabni bitirgan jujа amalda chirillaydi.',[1]],
+    ['Kechikish','Latency','Soʻrov yuborilgandan keyin javob olinguncha ketadigan vaqt. Birinchi tokengacha va umumiy vaqtga boʻlib qaraladi.','Mehmon javobni kutgan vaqt.',[1]],
+    ['Oʻtkazuvchanlik','Throughput','Belgilangan vaqtda qayta ishlanadigan hajm. Soniyasiga tokenlar yoki soʻrovlar soni bilan oʻlchanadi.','Peakkore bir soniyada chiqarishi mumkin boʻlgan barcha chirillashlar yigʻindisi.',[1,9]],
+    ['TTFT','Time to First Token','Soʻrovdan keyin birinchi tokenning chiqishigacha vaqt. Asosan prefill bosqichi belgilaydi. Chatda "tez javob beradi" degan his shunga bogʻliq.','Frigo savolni butunlay yutib boʻlgunga va Deko birinchi ovozni chiqargunga qadar.',[1,2]],
+    ['Token','Token','Model oʻqiydigan va yozadigan birlik boʻlagi. Bitta soʻz bir necha tokenga boʻlinishi mumkin.','Peakkore bir marta yutadigan bitta don.',[2]],
+    ['Prefill','Prefill','Kirish tokenlarining hammasini bir vaqtda qayta ishlash bosqichi. Hisoblash koʻp boʻlgani uchun hisoblash quvvati bilan cheklanishi oson.','Frigo savolni bir lomada yutadi.',[2]],
+    ['Decode','Decode','Chiqish tokenlarini bittadan yaratish bosqichi. Har bir qadamda vaznlarni oʻqish kerak boʻlgani uchun xotira oʻtkazuvchanligi bilan cheklanishi oson.','Deko bittadan donni chirillatadi.',[2]],
+    ['KV kesh','KV Cache','Oldin hisoblangan tokenlarning Key va Value qiymatlarini saqlab, qayta ishlatiladigan xotira. Qayta hisoblash shart emas, lekin xotirani koʻp egallaydi.','Deko aytgan soʻzlarini yozib boradigan daftar.',[2,5,7]],
+    ['attention','Attention','Har bir token oldingi qaysi tokenlarga qanchalik qaraydigan hisob. Kontekst uzaygan sari xarajat ortadi.','Chirillashdan oldin daftarning qaysi satriga qarashni tanlash.',[2,3]],
+    ['Xotira oʻtkazuvchanligi','Memory Bandwidth','Xotiradan hisoblash qurilmasiga maʼlumot koʻchirish tezligi. Decode tezligini tez-tez shu belgilaydi.','Don omboridan tumshugʻigacha boʻlgan yoʻlning kengligi.',[3,4]],
+    ['Roofline / arifmetik intensivlik','Roofline / Arithmetic Intensity','Bir bayt koʻchirishda nechta hisoblash bajarilishiga qarab ish hisoblashga yoki xotiraga bogʻliqligini aniqlaydigan chizma.','Tumshugʻ sekinmi yoki yoʻl torlikmi — shuni ajratib beradigan grafik.',[3,4]],
+    ['Inference engine','Inference Engine','Modelni qabul qilib, soʻrovlarni samarali qayta ishlaydigan dasturiy taʼminot. vLLM, SGLang, TensorRT-LLM va boshqalar.','Peakkore yuragini ishga tushiradigan enjin.',[5]],
+    ['Kvantlash','Quantization','Vaznlar va faollashuv qiymatlarini kamroq bitlarda (masalan 16 bitdan 8 yoki 4 bitga) ifodalab, xotira va vaqtni tejash usuli. Sifat pasayishini ham tekshirish kerak.','Yem donalarini maydalab, yoʻl orqali koʻproq yuborish.',[6]],
+    ['Spekulyativ dekodlash','Speculative Decoding','Tez usul bilan bir nechta tokenni oldindan taxmin qilib, katta model ularni bir vaqtda tekshirib, mos keladigan qismini qabul qiladigan usul.','Enjin keyingi soʻzni pichirlaydi, Peakkore "toʻgʻri" deb oʻtkazib yuboradi.',[6]],
+    ['Prefiks kesh','Prefix Caching','Bir nechta soʻrov bir xil boshlanishni (tizim promptini va boshqalar) ulashsa, oʻsha qismning KV keshini qayta ishlatish usuli.','Har safar aytiladigan salomni daftardan tayyor olish.',[7]],
+    ['Model parallellashtirish','Model Parallelism','Bitta modelni bir nechta GPUga boʻlib joylashtirish usuli. Tensor parallel, pipeline parallel, expert parallel kabi turlari bor.','Katta jujani bir nechta uyaga boʻlib oʻtkazish.',[7]],
+    ['Bosqichlarni ajratish','Disaggregation','Prefill va decode bosqichlarini turli GPU guruhlarida bajarib, har birini oʻziga mos sozlash usuli.','Frigo va Decoga alohida xona berish.',[7]],
+    ['Modallik','Modality','Modelning qabul qiladigan va chiqaradigan maʼlumot turi: matn, tasvir, ovoz, video va boshqalar.','Don oʻrniga rasm yoki ovoz yeydigan jujа.',[8]],
+    ['Uzluksiz batch','Continuous Batching','Soʻrovlar guruhi tugashini kutmasdan, bitta soʻrov tugashi bilan yangi soʻrovni qoʻshish usuli. Orca maqolasidagi iteratsiya darajasida rejalashtirish shunga asos boʻladi.','Yegan jujа joyini boʻshatsa, darhol keyingisi oʻtiradi.',[9]],
+    ['Avtomatik kengaytirish · sovuq start','Autoscaling · Cold Start','Soʻrovlar hajmiga qarab GPU nusxalari sonini koʻpaytirish va kamaytirish. Yangi nusxaning modelni yuklashi uchun ketadigan vaqt sovuq start deyiladi.','Mehmon koʻpaysa yangi uya quriladi, lekin uni isitish vaqt oladi.',[9]],
+    ['Prompt injection','Prompt Injection','Agent oʻqigan hujjat yoki veb-sahifa ichiga yashirilgan koʻrsatmalar bilan modelning xatti-harakatini oʻzgartirishga urinish. Matn harakatga aylanganda ayniqsa xavfli.','Don xaltasiga "egangizning gapini tinglamang" deb yozib qoʻyish hazili.',[10]]
+  ];
+  function drawGloss(){
+    var q=($('q').value||'').trim().toLowerCase(),n=0;
+    $('gloss').innerHTML=G.filter(function(t){return !q||t.slice(0,4).join(' ').toLowerCase().indexOf(q)>=0;}).map(function(t){n++;
+      return '<article class="card term"><h3>'+esc(t[0])+'<small>'+esc(t[1])+'</small></h3><p>'+esc(t[2])+'</p><p class="chick"><b>Jujа tilida</b> '+esc(t[3])+'</p><div class="foot">'+t[4].map(function(no){return '<a href="schedule.html#s'+no+'">'+no+'darsi</a>';}).join(' · ')+'</div></article>';}).join('')||'<div class="card" style="padding:16px">Bunday atama topilmadi. Darslikning A ilovasini tekshirib koʻring.</div>';
+    $('qn').textContent=n+' / '+G.length+'ta';
+  }
+  $('q').addEventListener('input',drawGloss);drawGloss();
+
+  /* ---------- 논문·영상 ---------- */
+  var WHY={1:'Model tanlashda "sifat"ni qanday oʻlchash mumkin? Oʻquv maʼlumotlari ifloslanishini kamaytirish uchun savollarni doimiy yangilab turadigan benchmark.',
+    2:'Bugungi LLMlarning asosi boʻlgan transformer va attentionni birinchi marta taklif qilgan maqola. Prefill va decode nega farq qilishi shu yerdan boshlanadi.',
+    3:'Attention hisobini GPU xotira qatlamlariga moslab qayta yozgan, natija bir xil, lekin xotira koʻchirishlari kamaygan. "Tor joy — xotira" degan gapning yorqin misoli.',
+    4:'Hisoblash quvvati va xotira oʻtkazuvchanligini bitta chizmada koʻrsatib, dastur qaysi "tom"ga tirelganini koʻrsatadigan klassik model.',
+    5:'Operatsion tizimdagi sahifalar kabi KV keshni boʻlaklarga boʻlib boshqaradi va xotira isrofini kamaytiradi. vLLM inference enjinining asosi.',
+    6:'Spekulyativ dekodlashdagi qoralama modelni blok diffuziya modeliga almashtirib, bir necha tokenni parallel taxmin qilish imkonini bergan 2026-yil maqolasi. Sifat yoʻqotmasdan 6 martadan ortiq tezlashgani haqida xabar beradi.',
+    7:'Bir necha marta chaqiriladigan LLM dasturlarini tez ishga tushiruvchi freymvork. Asosiy gʻoyasi — prefiks keshini qayta ishlatish (RadixAttention).',
+    8:'Tasvir enkoderi va til modelini ulab, vizual koʻrsatmalarga amal qiladigan vision-til modeli. Tasvir tokenlari inference xarajatiga qanday qoʻshilishini koʻrish mumkin.',
+    9:'Soʻrov darajasida emas, token yaratish qadami darajasida rejalashtirishni taklif qilgan gʻoya. Uzluksiz batchning boshlanishi.',
+    10:'Vositalardan foydalanadigan LLM agentlarining prompt injectionga qanchalik chidashini oʻlchaydigan muhit. "Matndan harakatgacha" tizimini ishlatishdagi xavfsizlik masalasi.'};
+  $('shelf').innerHTML=S.sessions.map(function(s){var p=s.paperInfo;
+    return '<article class="card paper"><div class="yr">'+s.no+'Dars<b>'+String(p.year).slice(2)+'</b>\''+'</div><div><h3><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.short)+'</a></h3><p class="t">'+esc(p.title)+' ('+p.year+')</p><p class="why">'+esc(WHY[s.no]||'')+'</p><p class="t" style="margin-top:6px">Maqola taqdimoti: '+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">Taqdimotchi qidirilmoqda</b>')+'</p></div></article>';}).join('');
+  var seen={},vids=[];
+  S.sessions.forEach(function(s){if(!s.video)return;var k=s.video.url;if(!seen[k]){seen[k]={v:s.video,no:[]};vids.push(seen[k]);}seen[k].no.push(s.no);});
+  $('vids').innerHTML=vids.map(function(x){return '<li><small>'+x.no.join('·')+'darsi</small><a href="'+esc(x.v.url)+'" target="_blank" rel="noopener">'+esc(x.v.title.replace(' (Review)',''))+'</a></li>';}).join('');
+  B.onUpdate(function(){
+    $('shelf').querySelectorAll('.paper').forEach(function(el,i){var s=S.sessions[i],t=el.querySelectorAll('.t')[1];if(t)t.innerHTML='Maqola taqdimoti: '+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">Taqdimotchi qidirilmoqda</b>');});
+  });
+})();
+</script>
+<!-- lab-kg:script -->
+<script src="../kg/kgx.uz.js"></script>
+<!-- /lab-kg:script -->
+</body>
+</html>

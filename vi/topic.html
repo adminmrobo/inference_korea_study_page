@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thông tin chủ đề kỹ thuật suy luận</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Kỹ thuật suy luận là gì, bản đồ tám chương sách, thí nghiệm sinh token, thuật ngữ cốt lõi và mười bài báo tham khảo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/board.css">
+<style>
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:end}
+.hero-grid img{width:100%;max-width:220px;justify-self:center;filter:drop-shadow(4px 5px 0 rgba(42,18,87,.25))}
+
+/* 학습 vs 추론 */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
+.vs .card{padding:18px 20px}
+.vs .card h3{margin:0 0 4px;font-size:23px}
+.vs .card .px{font-size:12px;color:var(--muted)}
+.vs .card ul{margin:8px 0 0;padding-left:20px}
+.vs .mid{display:grid;place-items:center;font-family:var(--display);font-size:28px;color:var(--pink-ink)}
+.vs .infer{background:var(--yolk);color:var(--yolk-ink)}
+.vs .infer .px{color:var(--yolk-ink)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.tri div{border:3px dashed var(--line);border-radius:14px;padding:12px 16px}
+.tri b{font-family:var(--display);font-weight:400;font-size:20px;display:block}
+.tri span{font-size:14.5px;color:var(--muted)}
+
+/* 실험실 */
+.lab{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;overflow:hidden}
+.lab .ctl{padding:18px 20px;border-right:3px solid var(--line);background:var(--bg2);display:grid;gap:14px;align-content:start}
+.lab label{display:grid;gap:2px;font-size:14.5px}
+.lab label .v{font-family:var(--px);font-size:13px;color:var(--teal-ink)}
+.lab label small{color:var(--muted);font-size:12.5px;line-height:1.45}
+.lab input[type=range]{width:100%;accent-color:var(--pink)}
+.lab .out{padding:18px 20px;display:grid;gap:14px;min-width:0}
+.pipe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.pipe img{width:46px}
+.bar{height:16px;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%;width:0;background:var(--teal)}
+.bar.dec i{background:var(--pink)}
+.pipe .lb{grid-column:2;font-family:var(--px);font-size:12px;color:var(--muted);margin-top:-6px}
+.speech{min-height:84px;border:3px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;background:var(--panel);font-size:15px;line-height:1.6}
+.speech .tk{background:var(--chip);color:var(--chip-ink);border-radius:5px;padding:0 2px;margin-right:2px}
+.speech .tk.new{background:var(--yolk);color:var(--yolk-ink)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{border:2.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}
+.metric b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.metric span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+.chartbox{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.chartbox h4{margin:0;font-size:16px}
+.chartbox p{margin:0;font-size:13px;color:var(--muted)}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox text{font-family:var(--px);font-size:11px;fill:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+/* 책 지도 */
+.chmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.chc{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.chc .no{font-family:var(--display);font-size:38px;line-height:1;color:var(--pink-ink)}
+.chc h3{margin:0;font-size:20px}
+.chc h3 small{display:block;font-family:var(--body);font-size:13.5px;color:var(--muted)}
+.chc p{margin:0;font-size:14px}
+.chc ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.chc .foot{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+.chc .foot a{font-family:var(--px);font-size:12px;text-decoration:none;background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:1px 9px}
+
+/* 용어 */
+.gloss-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.gloss-tools input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:999px;padding:6px 16px;min-width:0;flex:1;max-width:420px}
+.gloss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:980px){.gloss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.gloss{grid-template-columns:minmax(0,1fr)}}
+.term{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.term h3{margin:0;font-size:19px}
+.term h3 small{font-family:var(--px);font-size:11.5px;color:var(--muted);margin-left:6px}
+.term p{margin:0;font-size:14.5px}
+.term .chick{font-size:13.5px;color:var(--muted);border-top:2px dashed var(--dash);padding-top:6px}
+.term .chick b{font-family:var(--px);font-size:11.5px;color:#B07A00}
+:root[data-theme="dark"] .term .chick b{color:var(--yolk)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .term .chick b{color:var(--yolk)}}
+.term .foot a{font-family:var(--px);font-size:11.5px}
+
+/* 논문 */
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.paper{padding:14px 18px;display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:start}
+.paper .yr{font-family:var(--px);font-size:12px;text-align:center;background:var(--band);color:#FFF4CF;border-radius:8px;padding:6px 0;line-height:1.3}
+.paper .yr b{display:block;font-family:var(--display);font-weight:400;font-size:20px;color:var(--yolk)}
+.paper h3{margin:0;font-size:18px}
+.paper .t{margin:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.paper .why{margin:6px 0 0;font-size:14.5px}
+.vids{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.vids li{border:2.5px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--panel)}
+.vids small{font-family:var(--px);color:var(--muted);font-size:11.5px;display:block}
+
+@media (max-width:980px){.chmap{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:minmax(0,1fr)}.lab .ctl{border-right:0;border-bottom:3px solid var(--line)}}
+@media (max-width:700px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}.hero-grid img{max-width:150px}
+  .vs{grid-template-columns:minmax(0,1fr)}.vs .mid{font-size:22px}
+  .tri{grid-template-columns:minmax(0,1fr)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chmap,.shelf{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<!-- px-fix v1 --><style id="px-fix">img{image-rendering:auto!important}</style><script id="px-fix-js">(function(){var R=window.ResizeObserver;function f(i){var n=i.naturalWidth,w=i.getBoundingClientRect().width;if(!n||!w)return;var s=w*(window.devicePixelRatio||1)/n;i.style.setProperty("image-rendering",s>=1.95?"pixelated":"auto","important")}var ro=R?new R(function(es){es.forEach(function(e){f(e.target)})}):null;function a(i){if(i.__px)return;i.__px=1;i.addEventListener("load",function(){f(i)});if(ro)ro.observe(i);f(i)}function all(r){(r||document).querySelectorAll&&(r||document).querySelectorAll("img").forEach(a)}function go(){all();if(window.MutationObserver)new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")a(n);else all(n)})})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",function(){document.querySelectorAll("img").forEach(f)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script><!-- /px-fix --><!-- lab-kg:head -->
+<meta name="citation_title" content="Thông tin chủ đề kỹ thuật suy luận">
+<meta name="dc.title" content="Thông tin chủ đề kỹ thuật suy luận">
+<meta name="dc.date" content="2026-11-24">
+<meta name="dc.language" content="ko">
+<meta name="dc.type" content="InteractiveResource">
+<meta name="citation_author" content="Ahn Sangsun">
+<meta name="dcterms.isPartOf" content="Bảng nhóm học Inference Korea">
+<!-- /lab-kg:head -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap"><style data-i18n-font>body,button,input,select,textarea{font-family:"IBM Plex Sans",system-ui,sans-serif}</style>
+<style id="i18n-wrap">p,li,td,th,dd,dt,h1,h2,h3,h4,h5,h6,figcaption,label,button,summary,a,span,b,strong,em,i{overflow-wrap:anywhere}img,svg,canvas,video,iframe{max-width:100%}@media (max-width:760px){table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav,[role=tablist],.tabs,.chips,.btns,.toolbar{flex-wrap:wrap}body *{min-width:0}span,b,strong,em,label,.chip,.logo,.brand{white-space:normal}b,i,strong,p,li{white-space:normal!important}nav{max-width:100vw;overflow-x:auto}}</style></head>
+<body>
+<div class="top">
+  <div class="ticker" role="status"><span class="lamp" aria-hidden="true"></span><div class="run"><span id="tickerText">Inference Korea · 매주 토요일 저녁 8시 · Zoom</span></div></div>
+  <div class="navbar"><div class="wrap">
+    <a class="brand" href="index.html"><img src="../assets/img/chick-core.webp" alt=""><span>Inference Korea <small>Viện nghiên cứu suy luận gà con</small></span></a>
+    <nav class="nav" aria-label="Bảng nhóm học">
+      <a href="index.html"><span class="n">01</span>Tóm tắt</a>
+      <a href="schedule.html"><span class="n">02</span>Lịch trình</a>
+      <a href="topic.html"><span class="n">03</span>Giới thiệu chủ đề</a>
+      <a href="guide.html"><span class="n">04</span>Hướng dẫn nhóm học</a>
+    </nav>
+  </div></div>
+</div>
+
+<header class="hero page-hero">
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">CHỦ ĐỀ · Do Piyak-core hướng dẫn</span>
+      <h1>Kỹ thuật suy luận là gì?</h1>
+      <p class="lede">Nếu việc <b>xây dựng</b> mô hình là học, thì việc làm cho mô hình đã xây dựng trả lời yêu cầu của mọi người <b>nhanh, rẻ và chính xác</b> là kỹ thuật suy luận. Chọn GPU, cài đặt engine suy luận, lượng tử hóa và cache, triển khai và tự động mở rộng đều thuộc phạm vi này.</p>
+    </div>
+    <img src="../assets/img/chick-core.webp" alt="Gà lớn Piyak-core với trái tim mạch điện ở ngực">
+  </div>
+</header>
+
+<main>
+<section aria-labelledby="vs-h"><div class="wrap">
+  <div class="sec-h"><h2 id="vs-h">Học và suy luận</h2><span class="tag">Chương 0 · Buổi 1</span></div>
+  <p class="sub">Dù cùng một mô hình, công việc khác nhau. Học diễn ra thỉnh thoảng, một lần lớn. Suy luận diễn ra liên tục theo từng yêu cầu chừng nào dịch vụ còn hoạt động.</p>
+  <div class="vs">
+    <div class="card"><span class="px">TRAINING</span><h3>Học: trường gà con</h3><ul><li>Đọc dữ liệu để tạo trọng số (kiến thức của mô hình)</li><li>Làm việc lớn kéo dài vài tuần, lặp lại vài lần</li><li>Trọng tâm là học được bao nhiêu (chất lượng)</li></ul></div>
+    <div class="mid" aria-hidden="true">→</div>
+    <div class="card infer"><span class="px">INFERENCE</span><h3>Suy luận: kêu chíp chíp ngoài thực tế</h3><ul><li>Dùng trọng số cố định để tạo câu trả lời cho từng đầu vào</li><li>Mỗi khi có yêu cầu, phục vụ nhiều người cùng lúc</li><li>Nhanh đến mức nào, rẻ đến mức nào, chính xác đến mức nào</li></ul></div>
+  </div>
+  <div class="tri">
+    <div><b>Tốc độ</b><span>Chữ đầu tiên xuất hiện khi nào (TTFT), sau đó nối tiếp nhanh đến đâu (token mỗi giây)</span></div>
+    <div><b>Chi phí</b><span>Một GPU phục vụ được bao nhiêu khách (thông lượng), có GPU nào đang rảnh không</span></div>
+    <div><b>Chất lượng</b><span>Độ chính xác và đường tắt giảm để chạy nhanh có làm hỏng câu trả lời không</span></div>
+  </div>
+  <p class="note" style="margin-top:12px">Đây là điểm xuất phát của chương 1 sách. Không thể tối đa hóa cả ba cùng lúc, nên trước hết cần chọn điểm cân bằng phù hợp với dịch vụ của bạn.</p>
+</div></section>
+
+<section aria-labelledby="lab-h"><div class="wrap">
+  <div class="sec-h"><h2 id="lab-h">Phòng thí nghiệm Piyak-core</h2><span class="tag">PREFILL · DECODE · BATCH</span></div>
+  <p class="sub">Frea nuốt câu hỏi của khách trong một miếng (prefill), còn Deco mổ từng hạt để trả lời (decode). Phục vụ càng nhiều khách, lợi ích cho toàn bộ GPU càng lớn, nhưng thời gian chờ của mỗi khách cũng tăng. Hãy kéo thanh và bấm "Bắt đầu chíp chíp".</p>
+  <div class="card lab">
+    <div class="ctl">
+      <label for="inTok">Độ dài câu hỏi (token đầu vào) <span class="v" id="inTokV"></span><input id="inTok" type="range" min="100" max="8000" step="100" value="1000"><small>Càng dài, Frea nuốt càng lâu → chữ đầu tiên đến muộn</small></label>
+      <label for="outTok">Độ dài câu trả lời (token đầu ra) <span class="v" id="outTokV"></span><input id="outTok" type="range" min="20" max="1000" step="10" value="300"><small>Deco một lần một token. Càng dài, tổng thời gian càng tăng</small></label>
+      <label for="batch">Số khách đồng thời (kích thước batch) <span class="v" id="batchV"></span><input id="batch" type="range" min="1" max="64" step="1" value="8"><small>Xử lý chung thì thông lượng GPU tăng, nhưng mỗi bước chậm đi một chút</small></label>
+      <button class="btn" type="button" id="play">▶ Bắt đầu chíp chíp</button>
+    </div>
+    <div class="out">
+      <div class="pipe">
+        <img src="../assets/img/chick-pre.webp" alt="Frea"><div class="bar" aria-hidden="true"><i id="pBar"></i></div><span class="lb">Prefill: xử lý toàn bộ câu hỏi một lần (tính toán dồn lại)</span>
+        <img src="../assets/img/chick-deco.webp" alt="Deco"><div class="bar dec" aria-hidden="true"><i id="dBar"></i></div><span class="lb">Decode: sinh từng token (mỗi lần đọc trọng số và KV cache từ bộ nhớ)</span>
+      </div>
+      <div class="speech" id="speech" aria-live="polite"><span style="color:var(--muted)">Bấm "Bắt đầu chíp chíp" để Piyak-core bắt đầu trả lời.</span></div>
+      <div class="metrics">
+        <div class="metric"><b id="mTtft">–</b><span>Đến token đầu tiên (TTFT)</span></div>
+        <div class="metric"><b id="mItl">–</b><span>Khoảng cách giữa các token</span></div>
+        <div class="metric"><b id="mTot">–</b><span>Tổng thời gian một khách nhận được</span></div>
+        <div class="metric"><b id="mThr">–</b><span>Thông lượng GPU tổng (token/giây)</span></div>
+      </div>
+      <div class="chartbox">
+        <h4>Nếu tăng số khách thì sao?</h4>
+        <p><span style="color:var(--pink-ink)">●</span> Thông lượng tổng (thang trái) <span style="color:var(--teal-ink);margin-left:8px">●</span> Tổng thời gian của một khách (thang phải) · Đường dọc là batch hiện tại</p>
+        <svg id="chart" viewBox="0 0 520 210" role="img" aria-label="Biểu đồ thông lượng và độ trễ theo kích thước batch"></svg>
+      </div>
+      <p class="note">Đây là mô hình minh họa. Số liệu được làm đơn giản hóa nên khác với GPU, mô hình, engine thực tế. Hãy nhìn <b>hình dạng</b>: tăng batch thì thông lượng tăng mạnh, còn thời gian chờ của mỗi người tăng chậm. Tính toán chi tiết được trình bày ở buổi 2 (2.2), buổi 3 (2.4) và buổi 9 (batch và tự động mở rộng).</p>
+    </div>
+  </div>
+</div></section>
+
+<section aria-labelledby="map-h"><div class="wrap">
+  <div class="sec-h"><h2 id="map-h">Bản đồ sách</h2><span class="tag">Chương 0 ~ 7</span></div>
+  <p class="sub">Tám chương được đọc trong 10 buổi. Nhấn vào buổi đọc của từng chương để chuyển đến lịch.</p>
+  <div class="chmap" id="chmap"></div>
+</div></section>
+
+<section aria-labelledby="g-h"><div class="wrap">
+  <div class="sec-h"><h2 id="g-h">Thẻ thuật ngữ</h2><span class="tag">Tổng hợp trợ lý nhận từ Tiến sĩ</span></div>
+  <p class="sub">Đây là những từ dễ gây bối rối khi mới đọc. Phụ lục A của sách (Inference Glossary) có nhiều thuật ngữ hơn.</p>
+  <div class="gloss-tools"><input id="q" type="search" placeholder="Tìm thuật ngữ (ví dụ: cache, TTFT, lượng tử hóa)" aria-label="Tìm thuật ngữ"><span class="px" style="font-size:13px;color:var(--muted)" id="qn"></span></div>
+  <div class="gloss" id="gloss"></div>
+</div></section>
+
+<section aria-labelledby="p-h"><div class="wrap">
+  <div class="sec-h"><h2 id="p-h">Mười bài báo tham khảo</h2><span class="tag">Dùng cho trình bày bài báo</span></div>
+  <p class="sub">Mỗi buổi một bài. Từ các công trình kinh điển lâu đời (Roofline, Transformer) đến nền tảng của các engine suy luận hiện nay (PagedAttention, SGLang, Orca), cùng các bài về đánh giá và bảo mật.</p>
+  <div class="shelf" id="shelf"></div>
+  <h3 style="font-size:22px;margin:30px 0 10px">Video bổ sung</h3>
+  <ul class="vids" id="vids"></ul>
+</div></section>
+</main>
+
+<!-- lab-kg:body -->
+<section class="kgx kgx-sec" id="kg"><div class="kgx-wrap">
+<h2>Chỉ mục tri thức — tra cứu trong trang này</h2>
+<p class="kgx-sub">Gom các khái niệm, phương pháp, tương ứng sinh học, luận điểm và câu hỏi mở của trang này vào một chỗ. Tìm kiếm, nhấn vào mục để xem quan hệ láng giềng, và "Xem giải thích" để quay lại nội dung chính.</p>
+<div id="kg-mount"></div>
+</div></section>
+<section class="kgx kgx-sec" id="export"><div class="kgx-wrap">
+<h2>Gói bản thể học · thư mục — mang tri thức của trang này đi</h2>
+<p class="kgx-sub">Tải chỉ mục tri thức kèm nguồn về máy. Dùng cho Zotero (BibTeX·RIS), Protégé (Turtle), Neo4j·Gephi (CSV), và gộp nhiều trang (kg.json).</p>
+<div id="export-mount"></div>
+</div></section>
+<script type="application/json" id="kg-raw">{"version": "1.0", "page": "topic", "nodes": [{"id": "lab:concept/inference", "type": "Concept", "label": {"ko": "추론", "en": "inference", "vi": "Suy luận"}, "page": "topic", "anchor": "#vs-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["stats", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "생성 AI 모델을 서비스에서 돌리는 과정.", "vi": "Quá trình chạy mô hình AI tạo sinh trong dịch vụ."}}, {"id": "lab:concept/inference-engineering", "type": "Concept", "label": {"ko": "추론 엔지니어링", "en": "inference engineering", "vi": "Kỹ thuật suy luận"}, "page": "topic", "anchor": "#kg", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.", "vi": "Từ CUDA đến Kubernetes, làm cho dịch vụ AI tạo sinh nhanh hơn, rẻ hơn và ổn định hơn."}}, {"id": "lab:concept/inference-engine", "type": "Concept", "label": {"ko": "추론 엔진", "en": "Inference engine", "vi": "Engine suy luận"}, "page": "topic", "anchor": "#p-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "mentioned", "domain": ["ai", "ml", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.", "vi": "Cơ chế ghép kết luận bằng cách đối chiếu quy tắc với sự thật."}}, {"id": "lab:topic/rule-vs-learning", "type": "Topic", "label": {"ko": "규칙 기반 vs 학습 기반", "en": "Rule-based vs learned systems", "vi": "Dựa trên quy tắc và dựa trên học"}, "page": "topic", "anchor": "#kg", "level": 1, "status": "known", "confidence": "high", "coverage": "mentioned", "domain": ["ai"], "match": []}], "edges": [{"s": "lab:concept/inference-engine", "p": "lab:broader", "o": "lab:topic/rule-vs-learning", "anchor": "#p-h", "confidence": "medium"}, {"s": "lab:concept/inference", "p": "lab:prerequisiteOf", "o": "lab:concept/inference-engineering", "anchor": "#vs-h", "confidence": "medium", "note": "다른 해설 페이지에서 확인된 관계"}]}</script>
+<script type="application/ld+json" id="kg-ld">{"@context":{"@vocab":"urn:lab:","lab":"urn:lab:","skos":"http://www.w3.org/2004/02/skos/core#","schema":"https://schema.org/","dct":"http://purl.org/dc/terms/","prov":"http://www.w3.org/ns/prov#","rdfs":"http://www.w3.org/2000/01/rdf-schema#"},"@graph":[{"@id":"urn:lab:page/04","@type":["schema:LearningResource","schema:WebPage"],"schema:name":"추론 엔지니어링 주제 안내","schema:dateCreated":"2026-11-24","schema:version":"1.1","dct:isPartOf":"Inference Korea 스터디 보드","schema:about":[{"@id":"lab:concept/inference"},{"@id":"lab:concept/inference-engineering"},{"@id":"lab:concept/inference-engine"}],"schema:educationalLevel":"입문~중급","dct:source":[]},{"@id":"lab:concept/inference","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론","@language":"ko"},{"@value":"inference","@language":"en"}],"skos:definition":[{"@value":"생성 AI 모델을 서비스에서 돌리는 과정.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#vs-h","lab:prerequisiteOf":[{"@id":"lab:concept/inference-engineering"}]},{"@id":"lab:concept/inference-engineering","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔지니어링","@language":"ko"},{"@value":"inference engineering","@language":"en"}],"skos:definition":[{"@value":"CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#kg"},{"@id":"lab:concept/inference-engine","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔진","@language":"ko"},{"@value":"Inference engine","@language":"en"}],"skos:definition":[{"@value":"규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#p-h","lab:broader":[{"@id":"lab:topic/rule-vs-learning"}],"skos:broader":[{"@id":"lab:topic/rule-vs-learning"}]},{"@id":"lab:topic/rule-vs-learning","@type":["lab:Topic","skos:Concept"],"skos:prefLabel":[{"@value":"규칙 기반 vs 학습 기반","@language":"ko"},{"@value":"Rule-based vs learned systems","@language":"en"}],"lab:level":1,"lab:status":"known","lab:confidence":"high","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#kg"}]}</script>
+<script type="application/json" id="refs-csl">[]</script>
+<script type="application/json" id="page-meta">{"title": "Thông tin chủ đề kỹ thuật suy luận", "number": "04", "series": "Bảng nhóm học Inference Korea", "date": "2026-11-24", "version": "1.1", "creator": [{"name": "안상선", "role": "author"}], "contributor": [{"name": "AI 보조 제작", "role": "assistant"}], "about": ["lab:concept/inference", "lab:concept/inference-engineering", "lab:concept/inference-engine"], "basedOn": [], "educationalLevel": "입문~중급", "license": "", "url": "https://adminmrobo.github.io/inference_korea_study_page/topic.html", "registry": "KG_00_registry 0.3", "seeAlso": "", "suggestedCitation": "Ahn Sangsun (2026). Thông tin chủ đề kỹ thuật suy luận. Bảng học Inference Korea, v1.1.", "title_ko": "추론 엔지니어링 주제 안내", "series_ko": "Inference Korea 스터디 보드", "suggestedCitation_ko": "안상선 (2026). 추론 엔지니어링 주제 안내. Inference Korea 스터디 보드, v1.1.", "language": ["vi"], "translationOf": "topic.html"}</script>
+<!-- /lab-kg:body -->
+<footer><div class="wrap">
+  <p>Giáo trình: <a href="https://www.baseten.co/inference-engineering/" target="_blank" rel="noopener">Kiely, P. (2026). Inference engineering. Baseten Books.</a> Tên chương và mục theo bản trực tuyến của giáo trình. Các ví von và số liệu thí nghiệm là phần minh họa do bảng này tạo ra.</p>
+  <p><span class="sync" data-sync></span></p>
+  <p class="credit" data-credit>Thực hiện trang: Reon Ahn (Ahn, Sang-Sun) · Liên hệ sangsun.ahn@m-robo.com · Trang chủ <a href="https://www.ahnboat.xyz" target="_blank" rel="noopener">www.ahnboat.xyz</a></p>
+</div></footer>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/board.js"></script>
+<script>
+(function(){
+  var B=window.Board,S=B.S,esc=B.esc;
+
+  /* ---------- 실험실 (설명용 모형) ---------- */
+  var $=function(id){return document.getElementById(id);};
+  function model(inp,out,b){
+    var prefill=25+inp*b/40;                       // ms, 계산량 ∝ 입력 토큰 × 손님 수
+    var step=18+0.4*b+0.00025*b*(inp+out/2);       // ms, 가중치 읽기 + 배치 오버헤드 + KV 캐시 읽기
+    var total=prefill+out*step;
+    return {ttft:prefill,step:step,total:total,thr:b*out/(total/1000)};
+  }
+  function fmtMs(ms){return ms<1000?Math.round(ms)+'ms':(ms/1000).toFixed(ms<10000?2:1)+'s';}
+  function readUI(){
+    var i=+$('inTok').value,o=+$('outTok').value,b=+$('batch').value;
+    $('inTokV').textContent=i.toLocaleString()+' token';$('outTokV').textContent=o.toLocaleString()+' token';$('batchV').textContent=b+'khách';
+    return {i:i,o:o,b:b};
+  }
+  function showMetrics(){
+    var u=readUI(),m=model(u.i,u.o,u.b);
+    $('mTtft').textContent=fmtMs(m.ttft);$('mItl').textContent=fmtMs(m.step);$('mTot').textContent=fmtMs(m.total);$('mThr').textContent=Math.round(m.thr).toLocaleString();
+    drawChart(u);
+  }
+  function drawChart(u){
+    var W=520,H=210,L=52,R=52,T=12,Bt=34,xs=[],i;
+    for(i=1;i<=64;i++)xs.push(i);
+    var thr=xs.map(function(b){return model(u.i,u.o,b).thr;}),lat=xs.map(function(b){return model(u.i,u.o,b).total/1000;});
+    function nice(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+    var tMax=nice(Math.max.apply(null,thr)),lMax=nice(Math.max.apply(null,lat));
+    var X=function(b){return L+(b-1)/63*(W-L-R);},Yt=function(v){return T+(1-v/tMax)*(H-T-Bt);},Yl=function(v){return T+(1-v/lMax)*(H-T-Bt);};
+    var g='';
+    for(i=0;i<=4;i++){var y=T+i/4*(H-T-Bt);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--dash)" stroke-width="1" opacity=".6"/>'+
+      '<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(tMax*(1-i/4)).toLocaleString()+'</text>'+
+      '<text x="'+(W-R+6)+'" y="'+(y+4)+'">'+(function(v){return Number.isInteger(v)?v:v.toFixed(1);})(lMax*(1-i/4))+'s</text>';}
+    [1,16,32,48,64].forEach(function(b){g+='<text x="'+X(b)+'" y="'+(H-Bt+16)+'" text-anchor="middle">'+b+'</text>';});
+    g+='<text x="'+((L+W-R)/2)+'" y="'+(H-4)+'" text-anchor="middle">Số khách đồng thời</text>';
+    var pt=xs.map(function(b,k){return X(b)+','+Yt(thr[k]);}).join(' '),pl=xs.map(function(b,k){return X(b)+','+Yl(lat[k]);}).join(' ');
+    g+='<polygon points="'+X(1)+','+(H-Bt)+' '+pt+' '+X(64)+','+(H-Bt)+'" fill="var(--pink)" opacity=".12"/>';
+    g+='<polyline points="'+pt+'" fill="none" stroke="var(--pink)" stroke-width="3"/>';
+    g+='<polyline points="'+pl+'" fill="none" stroke="var(--teal)" stroke-width="3" stroke-dasharray="7 5"/>';
+    var cx=X(u.b);
+    g+='<line x1="'+cx+'" x2="'+cx+'" y1="'+T+'" y2="'+(H-Bt)+'" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yt(thr[u.b-1])+'" r="5.5" fill="var(--pink)" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yl(lat[u.b-1])+'" r="5.5" fill="var(--teal)" stroke="var(--line)" stroke-width="2"/>';
+    $('chart').innerHTML=g;
+  }
+  var WORDS='Suy luận là việc tạo câu trả lời cho từng yêu cầu bằng mô hình đã học xong. Phải cân bằng ba thứ cùng lúc: nhanh, rẻ và chính xác. Câu hỏi dài thì chữ đầu đến muộn, câu trả lời dài thì kết thúc muộn. Phục vụ nhiều khách thì GPU bận hơn nhưng mỗi khách phải chờ thêm chút. Vì vậy chúng tôi dùng cache, giảm độ chính xác số học và chia việc ra. Chíp!'.split(' ');
+  var timer=null;
+  function play(){
+    clearTimeout(timer);
+    var u=readUI(),m=model(u.i,u.o,u.b),sp=$('speech'),pb=$('pBar'),db=$('dBar');
+    var show=Math.min(u.o,40),scale=Math.min(1,2200/m.ttft); // 화면용으로 시간을 줄여 보여 줌
+    pb.style.transition='none';db.style.transition='none';pb.style.width='0';db.style.width='0';
+    sp.innerHTML='<span style="color:var(--muted)">Frea đang nuốt '+u.i.toLocaleString()+'token câu hỏi…</span>';
+    $('play').disabled=true;
+    setTimeout(function(){
+      var pt=Math.max(300,m.ttft*scale);
+      pb.style.transition='width '+pt+'ms linear';pb.style.width='100%';
+      timer=setTimeout(function(){
+        sp.innerHTML='';var k=0,gap=Math.max(45,Math.min(260,m.step*3));
+        (function next(){
+          var old=sp.querySelector('.new');if(old)old.classList.remove('new');
+          if(k<show){
+            var s=document.createElement('span');s.className='tk new';s.textContent=WORDS[k%WORDS.length];sp.appendChild(s);sp.appendChild(document.createTextNode(' '));
+            k++;db.style.transition='width '+gap+'ms linear';db.style.width=(k/show*100)+'%';timer=setTimeout(next,gap);
+          }else{
+            if(u.o>show){var e=document.createElement('span');e.style.color='var(--muted)';e.textContent='… (còn '+(u.o-show)+'token, lược bớt)';sp.appendChild(e);}
+            $('play').disabled=false;
+          }
+        })();
+      },pt);
+    },30);
+  }
+  ['inTok','outTok','batch'].forEach(function(id){$(id).addEventListener('input',showMetrics);});
+  $('play').addEventListener('click',play);
+  showMetrics();
+
+  /* ---------- 책 지도 ---------- */
+  var CH_DESC={0:'Suy luận là gì và vì sao nay quan trọng, ý thức vấn đề xuyên suốt cả cuốn sách.',1:'Trước khi tối ưu, xác định "tốt nhất" là gì: tính chất ứng dụng, chọn mô hình, đo độ trễ và thông lượng.',2:'LLM sinh từng token, còn mô hình ảnh khử nhiễu dần. Phân tích điểm nghẽn và tối ưu attention.',3:'Suy luận chạy trên bộ tăng tốc. Cấu trúc và thế hệ GPU, instance, các bộ tăng tốc khác, suy luận cục bộ.',4:'Phần mềm đổi nhanh hơn cả phần cứng. Từ CUDA đến engine suy luận, Dynamo, benchmark và kiểm thử tải.',5:'Tốc độ đạt được bằng cách xếp chồng các kỹ thuật. Lượng tử hóa, speculative decoding, cache, song song hóa, tách giai đoạn.',6:'Vượt ra ngoài văn bản: vision-language, embedding, nhận dạng và tổng hợp giọng nói, tạo ảnh và video.',7:'Vấn đề khi chạy ở quy mô thật: container, tự động mở rộng, đa đám mây, kiểm thử và triển khai, mã phía client.'};
+  $('chmap').innerHTML=S.chapters.map(function(c){
+    var ss=S.sessions.filter(function(s){return s.chapters.indexOf(c.no)>=0;});
+    return '<article class="card chc"><span class="no">'+c.no+'</span><h3>'+esc(c.en)+'<small>'+esc(B.chName(c))+'</small></h3><p>'+esc(CH_DESC[c.no])+'</p>'+
+      (c.sections.length?'<ul>'+c.sections.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
+      '<div class="foot">'+ss.map(function(s){return '<a href="schedule.html#s'+s.no+'">'+s.no+'Buổi · '+B.fmtDate(s).split(' (')[0].split('（')[0]+'</a>';}).join('')+'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">Bản gốc ↗</a></div></article>';
+  }).join('');
+
+  /* ---------- 용어 ---------- */
+  var G=[
+    ['Suy luận','Inference','Đưa đầu vào vào mô hình đã học xong để có đầu ra. Phần lớn chi phí dịch vụ tiêu tốn ở đây.','Gà con đã tốt nghiệp kêu chíp chíp ngoài thực tế.',[1]],
+    ['Độ trễ','Latency','Thời gian từ lúc gửi yêu cầu đến lúc nhận được phản hồi. Chia thành thời gian đến token đầu tiên và tổng thời gian để xem xét.','Thời gian khách phải chờ câu trả lời.',[1]],
+    ['Thông lượng','Throughput','Lượng xử lý trong một khoảng thời gian cố định. Đo bằng số token mỗi giây hoặc số yêu cầu mỗi giây.','Tổng tất cả các tiếng chíp chíp Piyak-core có thể phát ra trong một giây.',[1,9]],
+    ['TTFT','Time to First Token','Thời gian từ khi có yêu cầu đến khi token đầu tiên xuất hiện. Chủ yếu do giai đoạn prefill quyết định. Ảnh hưởng đến cảm giác "phản hồi nhanh" trong chat.','Từ lúc Frea nuốt hết câu hỏi đến khi Deco phát ra tiếng đầu tiên.',[1,2]],
+    ['Token','Token','Mảnh đơn vị mà mô hình đọc và ghi. Một từ có thể thành nhiều token.','Một hạt thức ăn Piyak-core nuốt trong một lần.',[2]],
+    ['Prefill','Prefill','Giai đoạn xử lý toàn bộ token đầu vào cùng lúc. Khối lượng tính toán lớn nên dễ bị giới hạn bởi hiệu năng tính toán.','Frea nuốt cả câu hỏi trong một miếng.',[2]],
+    ['Decode','Decode','Giai đoạn sinh từng token đầu ra một. Mỗi bước phải đọc trọng số nên dễ bị giới hạn bởi băng thông bộ nhớ.','Deco mổ từng hạt và kêu chíp chíp.',[2]],
+    ['KV cache','KV Cache','Bộ nhớ lưu và tái dùng Key·Value của các token đã tính trước đó. Không cần tính lại nhưng chiếm nhiều bộ nhớ.','Cuốn sổ ghi lại những gì Deco vừa nói.',[2,5,7]],
+    ['cơ chế chú ý','Attention','Phép tính xem mỗi token chú ý đến bao nhiêu token phía trước. Ngữ cảnh càng dài, chi phí càng lớn.','Trước khi kêu chíp chíp, chọn xem nên nhìn dòng nào trong sổ.',[2,3]],
+    ['Băng thông bộ nhớ','Memory Bandwidth','Tốc độ chuyển dữ liệu từ bộ nhớ sang đơn vị tính toán. Thường quyết định tốc độ decode.','Độ rộng của ống nối từ kho thức ăn đến mỏ.',[3,4]],
+    ['Roofline / cường độ tính toán','Roofline / Arithmetic Intensity','Biểu đồ cho biết mỗi byte được chuyển kéo theo bao nhiêu phép tính, từ đó phán đoán công việc bị giới hạn bởi tính toán hay bộ nhớ.','Biểu đồ giúp biết mỏ chậm hay ống hẹp.',[3,4]],
+    ['Engine suy luận','Inference Engine','Phần mềm nhận mô hình và xử lý yêu cầu hiệu quả. Ví dụ vLLM, SGLang, TensorRT-LLM.','Engine làm trái tim Piyak-core chạy.',[5]],
+    ['Lượng tử hóa','Quantization','Biểu diễn trọng số và giá trị kích hoạt bằng ít bit hơn (ví dụ 16 bit → 8 bit, 4 bit) để tiết kiệm bộ nhớ và thời gian. Cần kiểm tra cả chất lượng suy giảm.','Nghiền nhỏ hạt thức ăn để đưa qua ống được nhiều hơn.',[6]],
+    ['Speculative decoding','Speculative Decoding','Phương pháp đoán trước nhiều token bằng một cách nhanh, rồi mô hình lớn kiểm tra cùng lúc và chấp nhận phần đúng.','Engi thì thầm trước câu tiếp theo, Piyak-core kiểm tra "đúng" rồi cho qua.',[6]],
+    ['Prefix caching','Prefix Caching','Khi nhiều yêu cầu dùng chung phần đầu (như system prompt), kỹ thuật tái dùng KV cache của phần đó.','Lời chào lặp lại thì lấy từ sổ ra dùng luôn.',[7]],
+    ['Song song hóa mô hình','Model Parallelism','Đặt một mô hình lên nhiều GPU. Có song song tensor, song song pipeline, song song chuyên gia và các loại khác.','Chia một gà mẹ to lớn ngồi trên nhiều tổ.',[7]],
+    ['Tách giai đoạn','Disaggregation','Xử lý prefill và decode trên các nhóm GPU khác nhau và điều chỉnh từng nhóm cho phù hợp.','Cho Frea và Deco mỗi người một phòng riêng.',[7]],
+    ['Modality','Modality','Loại dữ liệu mô hình nhận và trả về: văn bản, hình ảnh, giọng nói, video.','Gà con ăn tranh hay âm thanh thay vì thức ăn.',[8]],
+    ['Continuous batching','Continuous Batching','Thay vì đợi cả nhóm yêu cầu kết thúc, khi một yêu cầu xong thì chèn yêu cầu mới vào. Nền tảng là lập lịch theo từng bước lặp từ bài Orca.','Khi con gà ăn xong rời chỗ, con tiếp theo ngồi ngay.',[9]],
+    ['Tự động mở rộng · cold start','Autoscaling · Cold Start','Tăng hoặc giảm số bản sao GPU theo lượng yêu cầu. Thời gian để bản sao mới tải mô hình là cold start.','Khi khách đông, xây thêm tổ, nhưng tổ mới cần thời gian để làm ấm.',[9]],
+    ['Prompt injection','Prompt Injection','Tấn công nhúng chỉ dẫn ẩn trong tài liệu hay trang web mà agent đọc để thay đổi hành vi mô hình. Đặc biệt nguy hiểm khi văn bản dẫn tới hành động.','Trò đùa ghi "đừng nghe lời chủ" lên bao thức ăn.',[10]]
+  ];
+  function drawGloss(){
+    var q=($('q').value||'').trim().toLowerCase(),n=0;
+    $('gloss').innerHTML=G.filter(function(t){return !q||t.slice(0,4).join(' ').toLowerCase().indexOf(q)>=0;}).map(function(t){n++;
+      return '<article class="card term"><h3>'+esc(t[0])+'<small>'+esc(t[1])+'</small></h3><p>'+esc(t[2])+'</p><p class="chick"><b>Nói theo ngôn ngữ gà con</b> '+esc(t[3])+'</p><div class="foot">'+t[4].map(function(no){return '<a href="schedule.html#s'+no+'">'+no+'buổi</a>';}).join(' · ')+'</div></article>';}).join('')||'<div class="card" style="padding:16px">Không tìm thấy thuật ngữ. Hãy xem Phụ lục A của giáo trình.</div>';
+    $('qn').textContent=n+' / '+G.length+'mục';
+  }
+  $('q').addEventListener('input',drawGloss);drawGloss();
+
+  /* ---------- 논문·영상 ---------- */
+  var WHY={1:'Làm sao đo "chất lượng" khi chọn mô hình. Bộ benchmark liên tục ra đề mới để giảm nhiễm dữ liệu học.',
+    2:'Bài đầu tiên đề xuất Transformer và attention, nền tảng của LLM ngày nay. Sự khác biệt giữa prefill và decode bắt nguồn từ đây.',
+    3:'Viết lại phép tính attention theo hệ thống bộ nhớ GPU, giữ nguyên kết quả nhưng giảm việc chuyển dữ liệu bộ nhớ. Ví dụ tiêu biểu của "điểm nghẽn là bộ nhớ".',
+    4:'Đặt hiệu năng tính toán và băng thông bộ nhớ trên cùng một biểu đồ để thấy chương trình bị giới hạn ở phía nào. Mô hình kinh điển.',
+    5:'Quản lý KV cache theo từng mảnh như trang bộ nhớ của hệ điều hành, giảm lãng phí bộ nhớ. Nền tảng của engine vLLM.',
+    6:'Năm 2026, bài báo thay mô hình khuếch tán khối (block diffusion) làm bản nháp của speculative decoding, để đoán nhiều token song song cùng lúc. Báo cáo nhanh hơn trên sáu lần mà không mất chất lượng.',
+    7:'Framework chạy nhanh các chương trình LLM gọi mô hình nhiều lần. Lõi là tái dùng cache tiền tố (RadixAttention).',
+    8:'Mô hình vision-language ghép bộ mã hóa ảnh với mô hình ngôn ngữ để làm theo chỉ dẫn thị giác. Cho thấy token ảnh làm tăng chi phí suy luận ra sao.',
+    9:'Đề xuất lập lịch theo từng bước sinh token thay vì theo yêu cầu. Điểm khởi đầu của continuous batching.',
+    10:'Môi trường đo mức chống chịu của agent LLM dùng công cụ trước prompt injection. Vấn đề bảo mật khi vận hành "From Text to Action".'};
+  $('shelf').innerHTML=S.sessions.map(function(s){var p=s.paperInfo;
+    return '<article class="card paper"><div class="yr">'+s.no+'Buổi<b>'+String(p.year).slice(2)+'</b>\''+'</div><div><h3><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.short)+'</a></h3><p class="t">'+esc(p.title)+' ('+p.year+')</p><p class="why">'+esc(WHY[s.no]||'')+'</p><p class="t" style="margin-top:6px">Trình bày bài báo: '+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">Đang tuyển</b>')+'</p></div></article>';}).join('');
+  var seen={},vids=[];
+  S.sessions.forEach(function(s){if(!s.video)return;var k=s.video.url;if(!seen[k]){seen[k]={v:s.video,no:[]};vids.push(seen[k]);}seen[k].no.push(s.no);});
+  $('vids').innerHTML=vids.map(function(x){return '<li><small>'+x.no.join('·')+'buổi</small><a href="'+esc(x.v.url)+'" target="_blank" rel="noopener">'+esc(x.v.title.replace(' (Review)',''))+'</a></li>';}).join('');
+  B.onUpdate(function(){
+    $('shelf').querySelectorAll('.paper').forEach(function(el,i){var s=S.sessions[i],t=el.querySelectorAll('.t')[1];if(t)t.innerHTML='Trình bày bài báo: '+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">Đang tuyển</b>');});
+  });
+})();
+</script>
+<!-- lab-kg:script -->
+<script src="../kg/kgx.vi.js"></script>
+<!-- /lab-kg:script -->
+</body>
+</html>

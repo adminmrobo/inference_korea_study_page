@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Описание темы: инженерия инференса</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Что такое инженерия инференса, карта восьми глав книги, эксперименты с генерацией токенов и ключевые термины с десятью рекомендованными статьями.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/board.css">
+<style>
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:end}
+.hero-grid img{width:100%;max-width:220px;justify-self:center;filter:drop-shadow(4px 5px 0 rgba(42,18,87,.25))}
+
+/* 학습 vs 추론 */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
+.vs .card{padding:18px 20px}
+.vs .card h3{margin:0 0 4px;font-size:23px}
+.vs .card .px{font-size:12px;color:var(--muted)}
+.vs .card ul{margin:8px 0 0;padding-left:20px}
+.vs .mid{display:grid;place-items:center;font-family:var(--display);font-size:28px;color:var(--pink-ink)}
+.vs .infer{background:var(--yolk);color:var(--yolk-ink)}
+.vs .infer .px{color:var(--yolk-ink)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.tri div{border:3px dashed var(--line);border-radius:14px;padding:12px 16px}
+.tri b{font-family:var(--display);font-weight:400;font-size:20px;display:block}
+.tri span{font-size:14.5px;color:var(--muted)}
+
+/* 실험실 */
+.lab{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;overflow:hidden}
+.lab .ctl{padding:18px 20px;border-right:3px solid var(--line);background:var(--bg2);display:grid;gap:14px;align-content:start}
+.lab label{display:grid;gap:2px;font-size:14.5px}
+.lab label .v{font-family:var(--px);font-size:13px;color:var(--teal-ink)}
+.lab label small{color:var(--muted);font-size:12.5px;line-height:1.45}
+.lab input[type=range]{width:100%;accent-color:var(--pink)}
+.lab .out{padding:18px 20px;display:grid;gap:14px;min-width:0}
+.pipe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.pipe img{width:46px}
+.bar{height:16px;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%;width:0;background:var(--teal)}
+.bar.dec i{background:var(--pink)}
+.pipe .lb{grid-column:2;font-family:var(--px);font-size:12px;color:var(--muted);margin-top:-6px}
+.speech{min-height:84px;border:3px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;background:var(--panel);font-size:15px;line-height:1.6}
+.speech .tk{background:var(--chip);color:var(--chip-ink);border-radius:5px;padding:0 2px;margin-right:2px}
+.speech .tk.new{background:var(--yolk);color:var(--yolk-ink)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{border:2.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}
+.metric b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.metric span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+.chartbox{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.chartbox h4{margin:0;font-size:16px}
+.chartbox p{margin:0;font-size:13px;color:var(--muted)}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox text{font-family:var(--px);font-size:11px;fill:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+/* 책 지도 */
+.chmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.chc{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.chc .no{font-family:var(--display);font-size:38px;line-height:1;color:var(--pink-ink)}
+.chc h3{margin:0;font-size:20px}
+.chc h3 small{display:block;font-family:var(--body);font-size:13.5px;color:var(--muted)}
+.chc p{margin:0;font-size:14px}
+.chc ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.chc .foot{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+.chc .foot a{font-family:var(--px);font-size:12px;text-decoration:none;background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:1px 9px}
+
+/* 용어 */
+.gloss-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.gloss-tools input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:999px;padding:6px 16px;min-width:0;flex:1;max-width:420px}
+.gloss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:980px){.gloss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.gloss{grid-template-columns:minmax(0,1fr)}}
+.term{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.term h3{margin:0;font-size:19px}
+.term h3 small{font-family:var(--px);font-size:11.5px;color:var(--muted);margin-left:6px}
+.term p{margin:0;font-size:14.5px}
+.term .chick{font-size:13.5px;color:var(--muted);border-top:2px dashed var(--dash);padding-top:6px}
+.term .chick b{font-family:var(--px);font-size:11.5px;color:#B07A00}
+:root[data-theme="dark"] .term .chick b{color:var(--yolk)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .term .chick b{color:var(--yolk)}}
+.term .foot a{font-family:var(--px);font-size:11.5px}
+
+/* 논문 */
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.paper{padding:14px 18px;display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:start}
+.paper .yr{font-family:var(--px);font-size:12px;text-align:center;background:var(--band);color:#FFF4CF;border-radius:8px;padding:6px 0;line-height:1.3}
+.paper .yr b{display:block;font-family:var(--display);font-weight:400;font-size:20px;color:var(--yolk)}
+.paper h3{margin:0;font-size:18px}
+.paper .t{margin:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.paper .why{margin:6px 0 0;font-size:14.5px}
+.vids{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.vids li{border:2.5px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--panel)}
+.vids small{font-family:var(--px);color:var(--muted);font-size:11.5px;display:block}
+
+@media (max-width:980px){.chmap{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:minmax(0,1fr)}.lab .ctl{border-right:0;border-bottom:3px solid var(--line)}}
+@media (max-width:700px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}.hero-grid img{max-width:150px}
+  .vs{grid-template-columns:minmax(0,1fr)}.vs .mid{font-size:22px}
+  .tri{grid-template-columns:minmax(0,1fr)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chmap,.shelf{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<!-- px-fix v1 --><style id="px-fix">img{image-rendering:auto!important}</style><script id="px-fix-js">(function(){var R=window.ResizeObserver;function f(i){var n=i.naturalWidth,w=i.getBoundingClientRect().width;if(!n||!w)return;var s=w*(window.devicePixelRatio||1)/n;i.style.setProperty("image-rendering",s>=1.95?"pixelated":"auto","important")}var ro=R?new R(function(es){es.forEach(function(e){f(e.target)})}):null;function a(i){if(i.__px)return;i.__px=1;i.addEventListener("load",function(){f(i)});if(ro)ro.observe(i);f(i)}function all(r){(r||document).querySelectorAll&&(r||document).querySelectorAll("img").forEach(a)}function go(){all();if(window.MutationObserver)new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")a(n);else all(n)})})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",function(){document.querySelectorAll("img").forEach(f)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script><!-- /px-fix --><!-- lab-kg:head -->
+<meta name="citation_title" content="Описание темы: инженерия инференса">
+<meta name="dc.title" content="Описание темы: инженерия инференса">
+<meta name="dc.date" content="2026-11-24">
+<meta name="dc.language" content="ko">
+<meta name="dc.type" content="InteractiveResource">
+<meta name="citation_author" content="Ahn Sangsun">
+<meta name="dcterms.isPartOf" content="Доска учебной группы Inference Korea">
+<!-- /lab-kg:head -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;700&display=swap"><style data-i18n-font>body,button,input,select,textarea{font-family:"IBM Plex Sans",system-ui,sans-serif}</style>
+<style id="i18n-wrap">p,li,td,th,dd,dt,h1,h2,h3,h4,h5,h6,figcaption,label,button,summary,a,span,b,strong,em,i{overflow-wrap:anywhere}img,svg,canvas,video,iframe{max-width:100%}@media (max-width:760px){table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav,[role=tablist],.tabs,.chips,.btns,.toolbar{flex-wrap:wrap}body *{min-width:0}span,b,strong,em,label,.chip,.logo,.brand{white-space:normal}b,i,strong,p,li{white-space:normal!important}nav{max-width:100vw;overflow-x:auto}}</style></head>
+<body>
+<div class="top">
+  <div class="ticker" role="status"><span class="lamp" aria-hidden="true"></span><div class="run"><span id="tickerText">Inference Korea · 매주 토요일 저녁 8시 · Zoom</span></div></div>
+  <div class="navbar"><div class="wrap">
+    <a class="brand" href="index.html"><img src="../assets/img/chick-core.webp" alt=""><span>Inference Korea <small>Исследовательская лаборатория цыплят</small></span></a>
+    <nav class="nav" aria-label="Доска группы">
+      <a href="index.html"><span class="n">01</span>Брифинг</a>
+      <a href="schedule.html"><span class="n">02</span>Расписание</a>
+      <a href="topic.html"><span class="n">03</span>О темах</a>
+      <a href="guide.html"><span class="n">04</span>Инструкция</a>
+    </nav>
+  </div></div>
+</div>
+
+<header class="hero page-hero">
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">ТЕМА · ведёт Пиаккор</span>
+      <h1>Что такое инженерия инференса?</h1>
+      <p class="lede">Если обучение — это <b>создание</b> модели, то инженерия инференса — это то, как сделать так, чтобы модель отвечала на запросы людей <b>быстро, дёшево и точно</b>. Выбор GPU, настройка движка инференса, квантование и кэши, развёртывание и автомасштабирование — всё это относится сюда.</p>
+    </div>
+    <img src="../assets/img/chick-core.webp" alt="Большой цыплёнок Пиппи-Ядро с схемой-сердцем в груди — модель">
+  </div>
+</header>
+
+<main>
+<section aria-labelledby="vs-h"><div class="wrap">
+  <div class="sec-h"><h2 id="vs-h">Обучение и инференс</h2><span class="tag">Глава 0 · занятие 1</span></div>
+  <p class="sub">Даже одна и та же модель делает разные вещи. Обучение — иногда и крупно, один раз. Инференс — постоянно, на каждый запрос, пока работает сервис.</p>
+  <div class="vs">
+    <div class="card"><span class="px">TRAINING</span><h3>Обучение: цыплячья школа</h3><ul><li>По данным создаются веса (знания модели)</li><li>Большая работа на несколько недель, делается несколько раз</li><li>Главное — насколько хорошо модель выучилась (качество)</li></ul></div>
+    <div class="mid" aria-hidden="true">→</div>
+    <div class="card infer"><span class="px">INFERENCE</span><h3>Инференс: на практике пи-пи</h3><ul><li>По готовым весам даётся ответ на каждый вход</li><li>На каждый запрос — сразу многим людям</li><li>Насколько быстро, насколько дёшево, насколько точно</li></ul></div>
+  </div>
+  <div class="tri">
+    <div><b>Скорость</b><span>Когда появится первый символ (TTFT), и с какой скоростью дальше идут токены</span></div>
+    <div><b>Стоимость</b><span>Сколько гостей один GPU может обслужить (пропускная способность), и не простаивает ли GPU</span></div>
+    <div><b>Качество</b><span>Не испортили ли ответ сниженная точность и обходные пути, ради которых мы ускорялись</span></div>
+  </div>
+  <p class="note" style="margin-top:12px">С этого начинается глава 1 книги. Все три качества на максимум одновременно не получить, поэтому сначала нужно выбрать баланс под свой сервис.</p>
+</div></section>
+
+<section aria-labelledby="lab-h"><div class="wrap">
+  <div class="sec-h"><h2 id="lab-h">Лаборатория Пиаккора</h2><span class="tag">PREFILL · DECODE · BATCH</span></div>
+  <p class="sub">Пи­ача́л Прейя проглатывает вопрос гостя одним куском (префилл), а Деко по одному зёрнышку отвечает (декодирование). Чем больше гостей принимаешь, тем лучше для всего GPU, но каждому гостю приходится ждать дольше. Двигайте полоски и нажмите «Пи-пи, начать».</p>
+  <div class="card lab">
+    <div class="ctl">
+      <label for="inTok">Длина вопроса (входные токены) <span class="v" id="inTokV"></span><input id="inTok" type="range" min="100" max="8000" step="100" value="1000"><small>Чем длиннее, тем дольше Прейя проглатывает → первый символ появляется позже</small></label>
+      <label for="outTok">Длина ответа (выходные токены) <span class="v" id="outTokV"></span><input id="outTok" type="range" min="20" max="1000" step="10" value="300"><small>Деко отвечает по одному токену за раз, чем длиннее — тем дольше весь ответ</small></label>
+      <label for="batch">Гостей одновременно (размер батча) <span class="v" id="batchV"></span><input id="batch" type="range" min="1" max="64" step="1" value="8"><small>Вместе обрабатываются — пропускная способность GPU растёт, но каждый шаг немного замедляется</small></label>
+      <button class="btn" type="button" id="play">▶ Пи-пи, начать</button>
+    </div>
+    <div class="out">
+      <div class="pipe">
+        <img src="../assets/img/chick-pre.webp" alt="Прейя"><div class="bar" aria-hidden="true"><i id="pBar"></i></div><span class="lb">Префилл: весь вопрос обрабатывается разом (нагрузка на вычисления)</span>
+        <img src="../assets/img/chick-deco.webp" alt="Деко"><div class="bar dec" aria-hidden="true"><i id="dBar"></i></div><span class="lb">Декодирование: по одному токену (каждый раз читаются веса и KV-кэш из памяти)</span>
+      </div>
+      <div class="speech" id="speech" aria-live="polite"><span style="color:var(--muted)">Нажмите «Пи-пи, начать» — Пиаккор начнёт отвечать.</span></div>
+      <div class="metrics">
+        <div class="metric"><b id="mTtft">–</b><span>До первого токена (TTFT)</span></div>
+        <div class="metric"><b id="mItl">–</b><span>Интервал между токенами</span></div>
+        <div class="metric"><b id="mTot">–</b><span>Полное время для одного гостя</span></div>
+        <div class="metric"><b id="mThr">–</b><span>Общая пропускная способность GPU (токенов/с)</span></div>
+      </div>
+      <div class="chartbox">
+        <h4>Что будет, если увеличить число гостей?</h4>
+        <p><span style="color:var(--pink-ink)">●</span> Общая пропускная способность (левая шкала) <span style="color:var(--teal-ink);margin-left:8px">●</span> Полное время одного гостя (правая шкала) · вертикальная линия — текущий батч</p>
+        <svg id="chart" viewBox="0 0 520 210" role="img" aria-label="График пропускной способности и задержки в зависимости от размера батча"></svg>
+      </div>
+      <p class="note">Это упрощённая модель для объяснения. Цифры получены из упрощённого расчёта и отличаются от реальных GPU, моделей и движков. Смотрите на <b>форму</b> кривых: при увеличении батча пропускная способность сильно растёт, а время ожидания одного гостя растёт медленно. Подробные расчёты — в занятии 2 (2.2), занятии 3 (2.4) и занятии 9 (батчи и автомасштабирование).</p>
+    </div>
+  </div>
+</div></section>
+
+<section aria-labelledby="map-h"><div class="wrap">
+  <div class="sec-h"><h2 id="map-h">Карта книги</h2><span class="tag">Главы 0–7</span></div>
+  <p class="sub">Восемь глав читаются на 10 занятиях. Нажмите на главу, чтобы перейти к расписанию с её занятиями.</p>
+  <div class="chmap" id="chmap"></div>
+</div></section>
+
+<section aria-labelledby="g-h"><div class="wrap">
+  <div class="sec-h"><h2 id="g-h">Карточки терминов</h2><span class="tag">Подборка, которую ассистент принёс от Доктора</span></div>
+  <p class="sub">Термины, которые сбивают с толку при первом знакомстве. Больше терминов — в приложении A книги (Inference Glossary).</p>
+  <div class="gloss-tools"><input id="q" type="search" placeholder="Поиск термина (например: кэш, TTFT, квантование)" aria-label="Поиск термина"><span class="px" style="font-size:13px;color:var(--muted)" id="qn"></span></div>
+  <div class="gloss" id="gloss"></div>
+</div></section>
+
+<section aria-labelledby="p-h"><div class="wrap">
+  <div class="sec-h"><h2 id="p-h">Десять рекомендованных статей</h2><span class="tag">Для докладов</span></div>
+  <p class="sub">По одной статье на занятие. От классики (Roofline, Transformer) до современных основ движков инференса (PagedAttention, SGLang, Orca) и статей про оценку и безопасность.</p>
+  <div class="shelf" id="shelf"></div>
+  <h3 style="font-size:22px;margin:30px 0 10px">Дополнительные видео</h3>
+  <ul class="vids" id="vids"></ul>
+</div></section>
+</main>
+
+<!-- lab-kg:body -->
+<section class="kgx kgx-sec" id="kg"><div class="kgx-wrap">
+<h2>Указатель знаний — искать на этой странице</h2>
+<p class="kgx-sub">Здесь собраны понятия, методы, биологические аналогии, утверждения и открытые вопросы со страницы. Ищите, нажимайте на пункт, чтобы увидеть связи, и «перейти к объяснению» — чтобы вернуться к основному тексту.</p>
+<div id="kg-mount"></div>
+</div></section>
+<section class="kgx kgx-sec" id="export"><div class="kgx-wrap">
+<h2>Пакет онтологии и библиографии — забрать знания этой страницы</h2>
+<p class="kgx-sub">Указатель знаний со ссылками на источники можно скачать файлом. Он подходит для Zotero (BibTeX, RIS), Protégé (Turtle), Neo4j и Gephi (CSV) и для объединения нескольких страниц (kg.json).</p>
+<div id="export-mount"></div>
+</div></section>
+<script type="application/json" id="kg-raw">{"version": "1.0", "page": "topic", "nodes": [{"id": "lab:concept/inference", "type": "Concept", "label": {"ko": "추론", "en": "inference", "ru": "Инференс"}, "page": "topic", "anchor": "#vs-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["stats", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "생성 AI 모델을 서비스에서 돌리는 과정.", "ru": "Процесс запуска генеративной модели ИИ в сервисе."}}, {"id": "lab:concept/inference-engineering", "type": "Concept", "label": {"ko": "추론 엔지니어링", "en": "inference engineering", "ru": "Инженерия инференса"}, "page": "topic", "anchor": "#kg", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.", "ru": "Работа над тем, чтобы сервисы генеративного ИИ были быстрее, дешевле и стабильнее — от CUDA до Kubernetes."}}, {"id": "lab:concept/inference-engine", "type": "Concept", "label": {"ko": "추론 엔진", "en": "Inference engine", "ru": "Движок инференса"}, "page": "topic", "anchor": "#p-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "mentioned", "domain": ["ai", "ml", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.", "ru": "Механизм, который сверяет правила с фактами и связывает выводы."}}, {"id": "lab:topic/rule-vs-learning", "type": "Topic", "label": {"ko": "규칙 기반 vs 학습 기반", "en": "Rule-based vs learned systems", "ru": "Правила против обучения"}, "page": "topic", "anchor": "#kg", "level": 1, "status": "known", "confidence": "high", "coverage": "mentioned", "domain": ["ai"], "match": []}], "edges": [{"s": "lab:concept/inference-engine", "p": "lab:broader", "o": "lab:topic/rule-vs-learning", "anchor": "#p-h", "confidence": "medium"}, {"s": "lab:concept/inference", "p": "lab:prerequisiteOf", "o": "lab:concept/inference-engineering", "anchor": "#vs-h", "confidence": "medium", "note": "다른 해설 페이지에서 확인된 관계"}]}</script>
+<script type="application/ld+json" id="kg-ld">{"@context":{"@vocab":"urn:lab:","lab":"urn:lab:","skos":"http://www.w3.org/2004/02/skos/core#","schema":"https://schema.org/","dct":"http://purl.org/dc/terms/","prov":"http://www.w3.org/ns/prov#","rdfs":"http://www.w3.org/2000/01/rdf-schema#"},"@graph":[{"@id":"urn:lab:page/04","@type":["schema:LearningResource","schema:WebPage"],"schema:name":"추론 엔지니어링 주제 안내","schema:dateCreated":"2026-11-24","schema:version":"1.1","dct:isPartOf":"Inference Korea 스터디 보드","schema:about":[{"@id":"lab:concept/inference"},{"@id":"lab:concept/inference-engineering"},{"@id":"lab:concept/inference-engine"}],"schema:educationalLevel":"입문~중급","dct:source":[]},{"@id":"lab:concept/inference","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론","@language":"ko"},{"@value":"inference","@language":"en"}],"skos:definition":[{"@value":"생성 AI 모델을 서비스에서 돌리는 과정.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#vs-h","lab:prerequisiteOf":[{"@id":"lab:concept/inference-engineering"}]},{"@id":"lab:concept/inference-engineering","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔지니어링","@language":"ko"},{"@value":"inference engineering","@language":"en"}],"skos:definition":[{"@value":"CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#kg"},{"@id":"lab:concept/inference-engine","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔진","@language":"ko"},{"@value":"Inference engine","@language":"en"}],"skos:definition":[{"@value":"규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#p-h","lab:broader":[{"@id":"lab:topic/rule-vs-learning"}],"skos:broader":[{"@id":"lab:topic/rule-vs-learning"}]},{"@id":"lab:topic/rule-vs-learning","@type":["lab:Topic","skos:Concept"],"skos:prefLabel":[{"@value":"규칙 기반 vs 학습 기반","@language":"ko"},{"@value":"Rule-based vs learned systems","@language":"en"}],"lab:level":1,"lab:status":"known","lab:confidence":"high","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#kg"}]}</script>
+<script type="application/json" id="refs-csl">[]</script>
+<script type="application/json" id="page-meta">{"title": "Описание темы: инженерия инференса", "number": "04", "series": "Доска учебной группы Inference Korea", "date": "2026-11-24", "version": "1.1", "creator": [{"name": "안상선", "role": "author"}], "contributor": [{"name": "AI 보조 제작", "role": "assistant"}], "about": ["lab:concept/inference", "lab:concept/inference-engineering", "lab:concept/inference-engine"], "basedOn": [], "educationalLevel": "입문~중급", "license": "", "url": "https://adminmrobo.github.io/inference_korea_study_page/topic.html", "registry": "KG_00_registry 0.3", "seeAlso": "", "suggestedCitation": "Ahn Sangsun (2026). Описание темы: инженерия инференса. Доска обсуждения Inference Korea, v1.1.", "title_ko": "추론 엔지니어링 주제 안내", "series_ko": "Inference Korea 스터디 보드", "suggestedCitation_ko": "안상선 (2026). 추론 엔지니어링 주제 안내. Inference Korea 스터디 보드, v1.1.", "language": ["ru"], "translationOf": "topic.html"}</script>
+<!-- /lab-kg:body -->
+<footer><div class="wrap">
+  <p>Учебник: <a href="https://www.baseten.co/inference-engineering/" target="_blank" rel="noopener">Kiely, P. (2026). Inference engineering. Baseten Books.</a> Названия глав и разделов следуют онлайн-версии учебника. Аналогии и цифры лаборатории созданы для этого обзора и служат для пояснения.</p>
+  <p><span class="sync" data-sync></span></p>
+  <p class="credit" data-credit>Страница подготовлена Reon Ahn (Ahn, Sang-Sun) · Контакт sangsun.ahn@m-robo.com · Сайт <a href="https://www.ahnboat.xyz" target="_blank" rel="noopener">www.ahnboat.xyz</a></p>
+</div></footer>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/board.js"></script>
+<script>
+(function(){
+  var B=window.Board,S=B.S,esc=B.esc;
+
+  /* ---------- 실험실 (설명용 모형) ---------- */
+  var $=function(id){return document.getElementById(id);};
+  function model(inp,out,b){
+    var prefill=25+inp*b/40;                       // ms, 계산량 ∝ 입력 토큰 × 손님 수
+    var step=18+0.4*b+0.00025*b*(inp+out/2);       // ms, 가중치 읽기 + 배치 오버헤드 + KV 캐시 읽기
+    var total=prefill+out*step;
+    return {ttft:prefill,step:step,total:total,thr:b*out/(total/1000)};
+  }
+  function fmtMs(ms){return ms<1000?Math.round(ms)+'ms':(ms/1000).toFixed(ms<10000?2:1)+'s';}
+  function readUI(){
+    var i=+$('inTok').value,o=+$('outTok').value,b=+$('batch').value;
+    $('inTokV').textContent=i.toLocaleString()+' токенов';$('outTokV').textContent=o.toLocaleString()+' токенов';$('batchV').textContent=b+'чел.';
+    return {i:i,o:o,b:b};
+  }
+  function showMetrics(){
+    var u=readUI(),m=model(u.i,u.o,u.b);
+    $('mTtft').textContent=fmtMs(m.ttft);$('mItl').textContent=fmtMs(m.step);$('mTot').textContent=fmtMs(m.total);$('mThr').textContent=Math.round(m.thr).toLocaleString();
+    drawChart(u);
+  }
+  function drawChart(u){
+    var W=520,H=210,L=52,R=52,T=12,Bt=34,xs=[],i;
+    for(i=1;i<=64;i++)xs.push(i);
+    var thr=xs.map(function(b){return model(u.i,u.o,b).thr;}),lat=xs.map(function(b){return model(u.i,u.o,b).total/1000;});
+    function nice(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+    var tMax=nice(Math.max.apply(null,thr)),lMax=nice(Math.max.apply(null,lat));
+    var X=function(b){return L+(b-1)/63*(W-L-R);},Yt=function(v){return T+(1-v/tMax)*(H-T-Bt);},Yl=function(v){return T+(1-v/lMax)*(H-T-Bt);};
+    var g='';
+    for(i=0;i<=4;i++){var y=T+i/4*(H-T-Bt);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--dash)" stroke-width="1" opacity=".6"/>'+
+      '<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(tMax*(1-i/4)).toLocaleString()+'</text>'+
+      '<text x="'+(W-R+6)+'" y="'+(y+4)+'">'+(function(v){return Number.isInteger(v)?v:v.toFixed(1);})(lMax*(1-i/4))+'s</text>';}
+    [1,16,32,48,64].forEach(function(b){g+='<text x="'+X(b)+'" y="'+(H-Bt+16)+'" text-anchor="middle">'+b+'</text>';});
+    g+='<text x="'+((L+W-R)/2)+'" y="'+(H-4)+'" text-anchor="middle">Число гостей одновременно</text>';
+    var pt=xs.map(function(b,k){return X(b)+','+Yt(thr[k]);}).join(' '),pl=xs.map(function(b,k){return X(b)+','+Yl(lat[k]);}).join(' ');
+    g+='<polygon points="'+X(1)+','+(H-Bt)+' '+pt+' '+X(64)+','+(H-Bt)+'" fill="var(--pink)" opacity=".12"/>';
+    g+='<polyline points="'+pt+'" fill="none" stroke="var(--pink)" stroke-width="3"/>';
+    g+='<polyline points="'+pl+'" fill="none" stroke="var(--teal)" stroke-width="3" stroke-dasharray="7 5"/>';
+    var cx=X(u.b);
+    g+='<line x1="'+cx+'" x2="'+cx+'" y1="'+T+'" y2="'+(H-Bt)+'" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yt(thr[u.b-1])+'" r="5.5" fill="var(--pink)" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yl(lat[u.b-1])+'" r="5.5" fill="var(--teal)" stroke="var(--line)" stroke-width="2"/>';
+    $('chart').innerHTML=g;
+  }
+  var WORDS='Инференс — это создание ответов на каждый запрос с помощью уже обученной модели. Нужно одновременно добиться скорости, низкой цены и точности. Длинный вопрос задерживает первый символ, длинный ответ — конец. Если принимать много гостей, GPU загружен, но каждому приходится ждать немного дольше. Поэтому мы используем кэши, снижаем точность и делим работу. Пи-пи!'.split(' ');
+  var timer=null;
+  function play(){
+    clearTimeout(timer);
+    var u=readUI(),m=model(u.i,u.o,u.b),sp=$('speech'),pb=$('pBar'),db=$('dBar');
+    var show=Math.min(u.o,40),scale=Math.min(1,2200/m.ttft); // 화면용으로 시간을 줄여 보여 줌
+    pb.style.transition='none';db.style.transition='none';pb.style.width='0';db.style.width='0';
+    sp.innerHTML='<span style="color:var(--muted)">Прейя проглатывает вопрос '+u.i.toLocaleString()+'токенов…</span>';
+    $('play').disabled=true;
+    setTimeout(function(){
+      var pt=Math.max(300,m.ttft*scale);
+      pb.style.transition='width '+pt+'ms linear';pb.style.width='100%';
+      timer=setTimeout(function(){
+        sp.innerHTML='';var k=0,gap=Math.max(45,Math.min(260,m.step*3));
+        (function next(){
+          var old=sp.querySelector('.new');if(old)old.classList.remove('new');
+          if(k<show){
+            var s=document.createElement('span');s.className='tk new';s.textContent=WORDS[k%WORDS.length];sp.appendChild(s);sp.appendChild(document.createTextNode(' '));
+            k++;db.style.transition='width '+gap+'ms linear';db.style.width=(k/show*100)+'%';timer=setTimeout(next,gap);
+          }else{
+            if(u.o>show){var e=document.createElement('span');e.style.color='var(--muted)';e.textContent='… (ещё '+(u.o-show)+'токенов пропущено)';sp.appendChild(e);}
+            $('play').disabled=false;
+          }
+        })();
+      },pt);
+    },30);
+  }
+  ['inTok','outTok','batch'].forEach(function(id){$(id).addEventListener('input',showMetrics);});
+  $('play').addEventListener('click',play);
+  showMetrics();
+
+  /* ---------- 책 지도 ---------- */
+  var CH_DESC={0:'Что такое инференс и почему он стал важен — основная идея всей книги.',1:'Прежде чем оптимизировать — определить «лучшее»: характер приложения, выбор модели, измерение задержки и пропускной способности.',2:'LLM генерируют токены по одному, модели изображений убирают шум шаг за шагом. Расчёт узких мест и оптимизация внимания.',3:'Инференс работает на ускорителях. Устройство GPU и поколения, инстансы, другие ускорители, локальный инференс.',4:'Программное обеспечение меняется быстрее железа. От CUDA до движков инференса, Dynamo, бенчмарков и нагрузочных тестов.',5:'Скорость получается наложением техник. Квантование, спекулятивное декодирование, кэши, параллелизм, разделение этапов.',6:'За пределами текста: vision-language, эмбеддинги, распознавание и синтез речи, генерация изображений и видео.',7:'Проблемы при работе в реальном масштабе: контейнеры, автомасштабирование, мультиоблака, тесты и развёртывание, клиентский код.'};
+  $('chmap').innerHTML=S.chapters.map(function(c){
+    var ss=S.sessions.filter(function(s){return s.chapters.indexOf(c.no)>=0;});
+    return '<article class="card chc"><span class="no">'+c.no+'</span><h3>'+esc(c.en)+'<small>'+esc(B.chName(c))+'</small></h3><p>'+esc(CH_DESC[c.no])+'</p>'+
+      (c.sections.length?'<ul>'+c.sections.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
+      '<div class="foot">'+ss.map(function(s){return '<a href="schedule.html#s'+s.no+'">'+s.no+'Занятие · '+B.fmtDate(s).split(' (')[0].split('（')[0]+'</a>';}).join('')+'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">Оригинал ↗</a></div></article>';
+  }).join('');
+
+  /* ---------- 용어 ---------- */
+  var G=[
+    ['Инференс','Inference','Подача входа в уже обученную модель и получение выхода. Основная часть затрат сервиса приходится на это.','Выпускник цыплячьей школы пи-пикает в реальной жизни.',[1]],
+    ['Задержка','Latency','Время от отправки запроса до получения ответа. Делится на время до первого токена и полное время.','Сколько гость ждал ответа.',[1]],
+    ['Пропускная способность','Throughput','Объём работы, выполненный за заданное время. Измеряется в токенах в секунду или запросах в секунду.','Сумма всех пи-пи, которые Пиаккор может выдать за секунду.',[1,9]],
+    ['TTFT','Time to First Token','Время от запроса до первого токена. В основном определяется этапом префилла. От него зависит ощущение «быстрого отклика» в чате.','Прейя проглотила весь вопрос, и Деко издал первый звук.',[1,2]],
+    ['Токен','Token','Единица, которую модель читает и пишет. Одно слово может быть несколькими токенами.','Одно зёрнышко, которое Пиаккор клюёт за раз.',[2]],
+    ['Префилл','Prefill','Обработка всех входных токенов разом. Много вычислений, поэтому часто упирается в производительность вычислений.','Прейя проглатывает вопрос одним куском.',[2]],
+    ['Декодирование','Decode','Генерация выходных токенов по одному. На каждом шаге нужно читать веса, поэтому часто упирается в пропускную способность памяти.','Деко по одному зёрнышку пи-пикает.',[2]],
+    ['KV-кэш','KV Cache','Память, в которой сохраняются Key и Value уже посчитанных токенов для повторного использования. Не нужно пересчитывать, но память занимается много.','Блокнот, куда Деко записывает то, что только что сказал.',[2,5,7]],
+    ['внимание','Attention','Вычисление того, на какие предыдущие токены и насколько сильно опирается каждый токен. Чем длиннее контекст, тем дороже.','Выбор, в какую строку блокнота заглянуть перед пи-пи.',[2,3]],
+    ['Пропускная способность памяти','Memory Bandwidth','Скорость передачи данных из памяти в вычислительное устройство. Часто определяет скорость декодирования.','Толщина трубы, соединяющей склад зёрнышек и клюв.',[3,4]],
+    ['Roofline / арифметическая интенсивность','Roofline / Arithmetic Intensity','Соотношение числа операций к объёму переданных байт, позволяющее понять, упирается задача в вычисления или в память.','График, который показывает, медленный ли клюв или узкая труба.',[3,4]],
+    ['Движок инференса','Inference Engine','ПО, которое принимает модель и эффективно обрабатывает запросы. Например vLLM, SGLang, TensorRT-LLM.','Двигатель, который запускает сердце Пиаккора.',[5]],
+    ['Квантование','Quantization','Представление весов и активаций меньшим числом бит (например, 16 → 8 или 4 бита), чтобы экономить память и время. Качество нужно проверять.','Измельчить зёрнышки мельче, чтобы через трубу проходило больше.',[6]],
+    ['Спекулятивное декодирование','Speculative Decoding','Быстрый способ заранее угадать несколько токенов, а большая модель проверяет всё за один раз и принимает подходящие.','Энджи шепчет следующее слово заранее, а Пиаккор говорит «да» и пропускает.',[6]],
+    ['Кэширование префикса','Prefix Caching','Если много запросов имеют одно начало (например, системный промпт), KV-кэш этой части переиспользуется.','Типовое приветствие достаётся из блокнота сразу.',[7]],
+    ['Параллелизм моделей','Model Parallelism','Распределение одной модели по нескольким GPU. Бывают тензорный, конвейерный и экспертный параллелизм.','Одного большого птенца сажают в несколько гнёзд.',[7]],
+    ['Разделение этапов','Disaggregation','Префилл и декодирование выполняются на разных группах GPU, и каждую можно настроить под свою нагрузку.','Прейе и Деко отдают разные комнаты.',[7]],
+    ['Модальность','Modality','Тип данных, который модель принимает и выдаёт: текст, изображения, звук, видео.','Птенец, который ест не зёрнышки, а картинки или звуки.',[8]],
+    ['Непрерывный батчинг','Continuous Batching','Вместо ожидания, пока весь батч завершится, новый запрос подставляется, как только освобождается место. Основан на итерационном планировании из статьи Orca.','Как только наевшийся птенец уходит, на его место садится следующий.',[9]],
+    ['Автомасштабирование · холодный старт','Autoscaling · Cold Start','Увеличение и уменьшение числа копий GPU в зависимости от нагрузки. Время загрузки модели в новую копию — это холодный старт.','Когда приходит много гостей, строят новые гнёзда, но их нужно прогреть.',[9]],
+    ['Инъекция промпта','Prompt Injection','Атака, при которой спрятанные в документах или веб-страницах инструкции меняют поведение агента. Особенно опасна, когда текст превращается в действия.','Надпись «не слушай хозяина» на мешке с кормом.',[10]]
+  ];
+  function drawGloss(){
+    var q=($('q').value||'').trim().toLowerCase(),n=0;
+    $('gloss').innerHTML=G.filter(function(t){return !q||t.slice(0,4).join(' ').toLowerCase().indexOf(q)>=0;}).map(function(t){n++;
+      return '<article class="card term"><h3>'+esc(t[0])+'<small>'+esc(t[1])+'</small></h3><p>'+esc(t[2])+'</p><p class="chick"><b>На языке птенцов</b> '+esc(t[3])+'</p><div class="foot">'+t[4].map(function(no){return '<a href="schedule.html#s'+no+'">'+no+'занятие</a>';}).join(' · ')+'</div></article>';}).join('')||'<div class="card" style="padding:16px">Такого термина нет. Посмотрите приложение A книги.</div>';
+    $('qn').textContent=n+' / '+G.length+'шт.';
+  }
+  $('q').addEventListener('input',drawGloss);drawGloss();
+
+  /* ---------- 논문·영상 ---------- */
+  var WHY={1:'Как измерять «качество» при выборе модели. Бенчмарки, в которых вопросы постоянно обновляются, чтобы не было утечки данных обучения.',
+    2:'Статья, предложившая трансформер и механизм внимания, на которых держатся современные LLM. Отсюда начинается различие между префиллом и декодированием.',
+    3:'Вычисление внимания переписано под иерархию памяти GPU: результат тот же, но перемещений в памяти меньше. Классический пример «узкое место — память».',
+    4:'Классическая модель, которая на одном графике показывает вычислительную мощность и пропускную способность памяти и говорит, какая «крыша» ограничивает программу.',
+    5:'KV-кэш управляется кусками, как страницы в операционной системе, что уменьшает потери памяти. Основа движка инференса vLLM.',
+    6:'Статья 2026 года: черновой модели спекулятивного декодирования заменили на блочную диффузионную, чтобы предлагать несколько токенов параллельно. Сообщается о более чем 6-кратном ускорении без потери качества.',
+    7:'Фреймворк для быстрого запуска программ, которые многократно вызывают LLM. Ключевая идея — переиспользование кэша префиксов (RadixAttention).',
+    8:'Модель vision-language: энкодер изображений соединён с языковой моделью, чтобы она следовала визуальным инструкциям. Видно, как токены изображений увеличивают стоимость инференса.',
+    9:'Предложение планировать работу не по запросам, а по шагам генерации токенов. Отправная точка непрерывного батчинга.',
+    10:'Среда, в которой измеряют, насколько LLM-агенты, использующие инструменты, устойчивы к инъекциям промптов. Проблема безопасности при эксплуатации «From Text to Action».'};
+  $('shelf').innerHTML=S.sessions.map(function(s){var p=s.paperInfo;
+    return '<article class="card paper"><div class="yr">'+s.no+'Занятие<b>'+String(p.year).slice(2)+'</b>\''+'</div><div><h3><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.short)+'</a></h3><p class="t">'+esc(p.title)+' ('+p.year+')</p><p class="why">'+esc(WHY[s.no]||'')+'</p><p class="t" style="margin-top:6px">Статья для доклада: '+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">Идёт набор</b>')+'</p></div></article>';}).join('');
+  var seen={},vids=[];
+  S.sessions.forEach(function(s){if(!s.video)return;var k=s.video.url;if(!seen[k]){seen[k]={v:s.video,no:[]};vids.push(seen[k]);}seen[k].no.push(s.no);});
+  $('vids').innerHTML=vids.map(function(x){return '<li><small>'+x.no.join('·')+'занятие</small><a href="'+esc(x.v.url)+'" target="_blank" rel="noopener">'+esc(x.v.title.replace(' (Review)',''))+'</a></li>';}).join('');
+  B.onUpdate(function(){
+    $('shelf').querySelectorAll('.paper').forEach(function(el,i){var s=S.sessions[i],t=el.querySelectorAll('.t')[1];if(t)t.innerHTML='Статья для доклада: '+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">Идёт набор</b>');});
+  });
+})();
+</script>
+<!-- lab-kg:script -->
+<script src="../kg/kgx.ru.js"></script>
+<!-- /lab-kg:script -->
+</body>
+</html>

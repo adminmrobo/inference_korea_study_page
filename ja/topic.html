@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>推論エンジニアリングのテーマ案内</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="推論エンジニアリングとは何か、本の8章の地図、トークン生成の実験、主要用語と参考論文10本。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/board.css">
+<style>
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:20px;align-items:end}
+.hero-grid img{width:100%;max-width:220px;justify-self:center;filter:drop-shadow(4px 5px 0 rgba(42,18,87,.25))}
+
+/* 학습 vs 추론 */
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:stretch}
+.vs .card{padding:18px 20px}
+.vs .card h3{margin:0 0 4px;font-size:23px}
+.vs .card .px{font-size:12px;color:var(--muted)}
+.vs .card ul{margin:8px 0 0;padding-left:20px}
+.vs .mid{display:grid;place-items:center;font-family:var(--display);font-size:28px;color:var(--pink-ink)}
+.vs .infer{background:var(--yolk);color:var(--yolk-ink)}
+.vs .infer .px{color:var(--yolk-ink)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.tri div{border:3px dashed var(--line);border-radius:14px;padding:12px 16px}
+.tri b{font-family:var(--display);font-weight:400;font-size:20px;display:block}
+.tri span{font-size:14.5px;color:var(--muted)}
+
+/* 실험실 */
+.lab{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:0;overflow:hidden}
+.lab .ctl{padding:18px 20px;border-right:3px solid var(--line);background:var(--bg2);display:grid;gap:14px;align-content:start}
+.lab label{display:grid;gap:2px;font-size:14.5px}
+.lab label .v{font-family:var(--px);font-size:13px;color:var(--teal-ink)}
+.lab label small{color:var(--muted);font-size:12.5px;line-height:1.45}
+.lab input[type=range]{width:100%;accent-color:var(--pink)}
+.lab .out{padding:18px 20px;display:grid;gap:14px;min-width:0}
+.pipe{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 12px;align-items:center}
+.pipe img{width:46px}
+.bar{height:16px;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%;width:0;background:var(--teal)}
+.bar.dec i{background:var(--pink)}
+.pipe .lb{grid-column:2;font-family:var(--px);font-size:12px;color:var(--muted);margin-top:-6px}
+.speech{min-height:84px;border:3px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;background:var(--panel);font-size:15px;line-height:1.6}
+.speech .tk{background:var(--chip);color:var(--chip-ink);border-radius:5px;padding:0 2px;margin-right:2px}
+.speech .tk.new{background:var(--yolk);color:var(--yolk-ink)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{border:2.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}
+.metric b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.metric span{font-size:12.5px;color:var(--muted);line-height:1.35;display:block}
+.chartbox{border:2.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel)}
+.chartbox h4{margin:0;font-size:16px}
+.chartbox p{margin:0;font-size:13px;color:var(--muted)}
+.chartbox svg{width:100%;height:auto;display:block}
+.chartbox text{font-family:var(--px);font-size:11px;fill:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin:0}
+
+/* 책 지도 */
+.chmap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.chc{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.chc .no{font-family:var(--display);font-size:38px;line-height:1;color:var(--pink-ink)}
+.chc h3{margin:0;font-size:20px}
+.chc h3 small{display:block;font-family:var(--body);font-size:13.5px;color:var(--muted)}
+.chc p{margin:0;font-size:14px}
+.chc ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--muted)}
+.chc .foot{margin-top:auto;display:flex;gap:6px;flex-wrap:wrap;padding-top:6px}
+.chc .foot a{font-family:var(--px);font-size:12px;text-decoration:none;background:var(--chip);color:var(--chip-ink);border-radius:999px;padding:1px 9px}
+
+/* 용어 */
+.gloss-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.gloss-tools input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:999px;padding:6px 16px;min-width:0;flex:1;max-width:420px}
+.gloss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:980px){.gloss{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.gloss{grid-template-columns:minmax(0,1fr)}}
+.term{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.term h3{margin:0;font-size:19px}
+.term h3 small{font-family:var(--px);font-size:11.5px;color:var(--muted);margin-left:6px}
+.term p{margin:0;font-size:14.5px}
+.term .chick{font-size:13.5px;color:var(--muted);border-top:2px dashed var(--dash);padding-top:6px}
+.term .chick b{font-family:var(--px);font-size:11.5px;color:#B07A00}
+:root[data-theme="dark"] .term .chick b{color:var(--yolk)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .term .chick b{color:var(--yolk)}}
+.term .foot a{font-family:var(--px);font-size:11.5px}
+
+/* 논문 */
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.paper{padding:14px 18px;display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:start}
+.paper .yr{font-family:var(--px);font-size:12px;text-align:center;background:var(--band);color:#FFF4CF;border-radius:8px;padding:6px 0;line-height:1.3}
+.paper .yr b{display:block;font-family:var(--display);font-weight:400;font-size:20px;color:var(--yolk)}
+.paper h3{margin:0;font-size:18px}
+.paper .t{margin:0;font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+.paper .why{margin:6px 0 0;font-size:14.5px}
+.vids{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.vids li{border:2.5px solid var(--line);border-radius:12px;padding:8px 14px;background:var(--panel)}
+.vids small{font-family:var(--px);color:var(--muted);font-size:11.5px;display:block}
+
+@media (max-width:980px){.chmap{grid-template-columns:repeat(2,minmax(0,1fr))}.lab{grid-template-columns:minmax(0,1fr)}.lab .ctl{border-right:0;border-bottom:3px solid var(--line)}}
+@media (max-width:700px){
+  .hero-grid{grid-template-columns:minmax(0,1fr)}.hero-grid img{max-width:150px}
+  .vs{grid-template-columns:minmax(0,1fr)}.vs .mid{font-size:22px}
+  .tri{grid-template-columns:minmax(0,1fr)}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chmap,.shelf{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<!-- px-fix v1 --><style id="px-fix">img{image-rendering:auto!important}</style><script id="px-fix-js">(function(){var R=window.ResizeObserver;function f(i){var n=i.naturalWidth,w=i.getBoundingClientRect().width;if(!n||!w)return;var s=w*(window.devicePixelRatio||1)/n;i.style.setProperty("image-rendering",s>=1.95?"pixelated":"auto","important")}var ro=R?new R(function(es){es.forEach(function(e){f(e.target)})}):null;function a(i){if(i.__px)return;i.__px=1;i.addEventListener("load",function(){f(i)});if(ro)ro.observe(i);f(i)}function all(r){(r||document).querySelectorAll&&(r||document).querySelectorAll("img").forEach(a)}function go(){all();if(window.MutationObserver)new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.tagName==="IMG")a(n);else all(n)})})}).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener("resize",function(){document.querySelectorAll("img").forEach(f)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();</script><!-- /px-fix --><!-- lab-kg:head -->
+<meta name="citation_title" content="推論エンジニアリングのテーマ案内">
+<meta name="dc.title" content="推論エンジニアリングのテーマ案内">
+<meta name="dc.date" content="2026-11-24">
+<meta name="dc.language" content="ko">
+<meta name="dc.type" content="InteractiveResource">
+<meta name="citation_author" content="Ahn Sangsun">
+<meta name="dcterms.isPartOf" content="Inference Korea Study Board">
+<!-- /lab-kg:head -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap"><style data-i18n-font>body,button,input,select,textarea{font-family:"Noto Sans JP",system-ui,sans-serif}</style><style data-i18n-cjk>*{word-break:normal!important;line-break:strict}h1,h2,h3{word-break:auto-phrase!important}</style>
+<style id="i18n-wrap">p,li,td,th,dd,dt,h1,h2,h3,h4,h5,h6,figcaption,label,button,summary,a,span,b,strong,em,i{overflow-wrap:anywhere}img,svg,canvas,video,iframe{max-width:100%}@media (max-width:760px){table{display:block;max-width:100%;overflow-x:auto}pre{white-space:pre-wrap;overflow-wrap:anywhere}nav,[role=tablist],.tabs,.chips,.btns,.toolbar{flex-wrap:wrap}body *{min-width:0}span,b,strong,em,label,.chip,.logo,.brand{white-space:normal}b,i,strong,p,li{white-space:normal!important}nav{max-width:100vw;overflow-x:auto}}</style></head>
+<body>
+<div class="top">
+  <div class="ticker" role="status"><span class="lamp" aria-hidden="true"></span><div class="run"><span id="tickerText">Inference Korea · Every Saturday 8 PM · Zoom</span></div></div>
+  <div class="navbar"><div class="wrap">
+    <a class="brand" href="index.html"><img src="../assets/img/chick-core.webp" alt=""><span>Inference Korea <small>Baby Chick Inference Lab</small></span></a>
+    <nav class="nav" aria-label="Study Board">
+      <a href="index.html"><span class="n">01</span>Briefing</a>
+      <a href="schedule.html"><span class="n">02</span>Schedule</a>
+      <a href="topic.html"><span class="n">03</span>Topics</a>
+      <a href="guide.html"><span class="n">04</span>Study Guide</a>
+    </nav>
+  </div></div>
+</div>
+
+<header class="hero page-hero">
+  <div class="stripes" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="kicker">TOPIC · ピヤックコアがご案内</span>
+      <h1>推論エンジニアリングとは？</h1>
+      <p class="lede">モデルを<b>作る</b>のが学習なら、作ったモデルで人々のリクエストに<b>速く・安く・正確に</b>答えさせるのが推論エンジニアリングです。GPUの選択、推論エンジンの設定、量子化とキャッシュ、デプロイと自動スケーリングまで、すべてここに含まれます。</p>
+    </div>
+    <img src="../assets/img/chick-core.webp" alt="Big chick with a circuit heart on its chest, Peepcore">
+  </div>
+</header>
+
+<main>
+<section aria-labelledby="vs-h"><div class="wrap">
+  <div class="sec-h"><h2 id="vs-h">学習と推論</h2><span class="tag">0章 · 1回</span></div>
+  <p class="sub">同じモデルでも、やることは違います。学習はたまに、大きく一度。推論はサービスが動いている間、リクエストごとに絶え間なく起こります。</p>
+  <div class="vs">
+    <div class="card"><span class="px">TRAINING</span><h3>学習：ヒヨコ学校</h3><ul><li>データを見ながら重み（モデルの知識）を作る</li><li>数週間の大きな作業を数回行う</li><li>どれだけよく学んだか（品質）が中心</li></ul></div>
+    <div class="mid" aria-hidden="true">→</div>
+    <div class="card infer"><span class="px">INFERENCE</span><h3>推論：実戦でピヨピヨ</h3><ul><li>決まった重みで入力ごとに答えを作る</li><li>リクエストが来るたびに、同時に大勢へ</li><li>どれだけ速く、どれだけ安く、どれだけ正確に</li></ul></div>
+  </div>
+  <div class="tri">
+    <div><b>速度</b><span>最初の一文字がいつ出るか（TTFT）、その後どれだけ速く続くか（毎秒トークン数）</span></div>
+    <div><b>コスト</b><span>GPU 1枚で何人のお客さんを受けられるか（処理量）、遊んでいるGPUはないか</span></div>
+    <div><b>品質</b><span>速くするために下げた精度や近道が、答えを壊していないか</span></div>
+  </div>
+  <p class="note" style="margin-top:12px">第1章の出発点がこれです。3つすべてを最大にはできないので、まずご自身のサービスに合ったバランスを決める必要があります。</p>
+</div></section>
+
+<section aria-labelledby="lab-h"><div class="wrap">
+  <div class="sec-h"><h2 id="lab-h">ピヤックコア実験室</h2><span class="tag">PREFILL · DECODE · BATCH</span></div>
+  <p class="sub">お客さんの質問はプリがひと口で飲み込み（プリフィル）、デコが一粒ずつ答えます（デコード）。お客さんを多く受けるほどGPU全体では得ですが、お客さん一人ひとりの待ち時間は増えます。バーを動かして「ピヨピヨ開始」を押してみてください。</p>
+  <div class="card lab">
+    <div class="ctl">
+      <label for="inTok">質問の長さ（入力トークン） <span class="v" id="inTokV"></span><input id="inTok" type="range" min="100" max="8000" step="100" value="1000"><small>長いほどプリが飲み込むのに時間がかかります → 最初の一文字が遅れる</small></label>
+      <label for="outTok">回答の長さ（出力トークン） <span class="v" id="outTokV"></span><input id="outTok" type="range" min="20" max="1000" step="10" value="300"><small>デコは一度に1トークン。長いほど全体の時間が増えます</small></label>
+      <label for="batch">同時のお客さん数（バッチサイズ） <span class="v" id="batchV"></span><input id="batch" type="range" min="1" max="64" step="1" value="8"><small>まとめて処理するとGPUの処理量は上がりますが、一歩ずつ少しずつ遅くなります</small></label>
+      <button class="btn" type="button" id="play">▶ ピヨピヨ開始</button>
+    </div>
+    <div class="out">
+      <div class="pipe">
+        <img src="../assets/img/chick-pre.webp" alt="プリ"><div class="bar" aria-hidden="true"><i id="pBar"></i></div><span class="lb">プリフィル：質問全体を一度に処理（計算が集中）</span>
+        <img src="../assets/img/chick-deco.webp" alt="デコ"><div class="bar dec" aria-hidden="true"><i id="dBar"></i></div><span class="lb">デコード：1トークンずつ生成（毎回、重みとKVキャッシュをメモリから読む）</span>
+      </div>
+      <div class="speech" id="speech" aria-live="polite"><span style="color:var(--muted)">「ピヨピヨ開始」を押すと、ピヤックコアが答え始めます。</span></div>
+      <div class="metrics">
+        <div class="metric"><b id="mTtft">–</b><span>最初のトークンまで（TTFT）</span></div>
+        <div class="metric"><b id="mItl">–</b><span>トークン間の間隔</span></div>
+        <div class="metric"><b id="mTot">–</b><span>お客さん一人が受ける全体の時間</span></div>
+        <div class="metric"><b id="mThr">–</b><span>GPU全体の処理量（トークン/秒）</span></div>
+      </div>
+      <div class="chartbox">
+        <h4>お客さんを増やすと？</h4>
+        <p><span style="color:var(--pink-ink)">●</span> 全体の処理量（左の目盛り） <span style="color:var(--teal-ink);margin-left:8px">●</span> 一人の全体時間（右の目盛り） · 縦線は現在のバッチ</p>
+        <svg id="chart" viewBox="0 0 520 210" role="img" aria-label="バッチサイズに応じた処理量と遅延のグラフ"></svg>
+      </div>
+      <p class="note">説明用のモデルです。数値は計算方法を単純化したもので、実際のGPU・モデル・エンジンとは異なります。数字より<b>形</b>を見てください：バッチを増やすと処理量は大きく上がり、一人の待ち時間はゆっくり増えます。詳しい計算は2回目（2.2）、3回目（2.4）、9回目（バッチと自動スケーリング）で扱います。</p>
+    </div>
+  </div>
+</div></section>
+
+<section aria-labelledby="map-h"><div class="wrap">
+  <div class="sec-h"><h2 id="map-h">本の地図</h2><span class="tag">0章〜7章</span></div>
+  <p class="sub">8つの章を10回に分けて読みます。章ごとに読む回を押すと、日程表に移動できます。</p>
+  <div class="chmap" id="chmap"></div>
+</div></section>
+
+<section aria-labelledby="g-h"><div class="wrap">
+  <div class="sec-h"><h2 id="g-h">用語カード</h2><span class="tag">助手が博士からいただいた束</span></div>
+  <p class="sub">最初は迷いやすい言葉です。本の付録A（Inference Glossary）にはさらに多くの用語があります。</p>
+  <div class="gloss-tools"><input id="q" type="search" placeholder="用語を検索（例：キャッシュ、TTFT、量子化）" aria-label="用語検索"><span class="px" style="font-size:13px;color:var(--muted)" id="qn"></span></div>
+  <div class="gloss" id="gloss"></div>
+</div></section>
+
+<section aria-labelledby="p-h"><div class="wrap">
+  <div class="sec-h"><h2 id="p-h">参考論文10本</h2><span class="tag">論文発表用</span></div>
+  <p class="sub">回ごとに1本ずつ。古典（Roofline、Transformer）から、今の推論エンジンの土台（PagedAttention、SGLang、Orca）、評価・セキュリティの論文まで続きます。</p>
+  <div class="shelf" id="shelf"></div>
+  <h3 style="font-size:22px;margin:30px 0 10px">追加動画</h3>
+  <ul class="vids" id="vids"></ul>
+</div></section>
+</main>
+
+<!-- lab-kg:body -->
+<section class="kgx kgx-sec" id="kg"><div class="kgx-wrap">
+<h2>知識索引 — このページで探す</h2>
+<p class="kgx-sub">Concepts, methods, biological analogies, claims, and open questions from this page, gathered in one place. Search, click an item to see its neighbors, and use "Go to explanation" to return to the text.</p>
+<div id="kg-mount"></div>
+</div></section>
+<section class="kgx kgx-sec" id="export"><div class="kgx-wrap">
+<h2>オントロジー・書誌パッケージ — このページの知識を持ち帰る</h2>
+<p class="kgx-sub">Download the knowledge index with sources as a file. Use it for Zotero (BibTeX·RIS), Protégé (Turtle), Neo4j·Gephi (CSV), or merging multiple pages (kg.json).</p>
+<div id="export-mount"></div>
+</div></section>
+<script type="application/json" id="kg-raw">{"version": "1.0", "page": "topic", "nodes": [{"id": "lab:concept/inference", "type": "Concept", "label": {"ko": "추론", "en": "inference", "ja": "推論"}, "page": "topic", "anchor": "#vs-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["stats", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "생성 AI 모델을 서비스에서 돌리는 과정.", "ja": "The process of running a generative AI model in a service."}}, {"id": "lab:concept/inference-engineering", "type": "Concept", "label": {"ko": "추론 엔지니어링", "en": "inference engineering", "ja": "Inference engineering"}, "page": "topic", "anchor": "#kg", "level": 2, "status": "known", "confidence": "medium", "coverage": "explained", "domain": ["llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.", "ja": "Making generative AI services faster, cheaper, and more stable, from CUDA to Kubernetes."}}, {"id": "lab:concept/inference-engine", "type": "Concept", "label": {"ko": "추론 엔진", "en": "Inference engine", "ja": "推論エンジン"}, "page": "topic", "anchor": "#p-h", "level": 2, "status": "known", "confidence": "medium", "coverage": "mentioned", "domain": ["ai", "ml", "llm"], "match": [], "auto": "autokg-2026-11-24", "definition": {"ko": "규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.", "ja": "A device that connects conclusions by checking rules against facts."}}, {"id": "lab:topic/rule-vs-learning", "type": "Topic", "label": {"ko": "규칙 기반 vs 학습 기반", "en": "Rule-based vs learned systems", "ja": "Rule-based vs learning-based"}, "page": "topic", "anchor": "#kg", "level": 1, "status": "known", "confidence": "high", "coverage": "mentioned", "domain": ["ai"], "match": []}], "edges": [{"s": "lab:concept/inference-engine", "p": "lab:broader", "o": "lab:topic/rule-vs-learning", "anchor": "#p-h", "confidence": "medium"}, {"s": "lab:concept/inference", "p": "lab:prerequisiteOf", "o": "lab:concept/inference-engineering", "anchor": "#vs-h", "confidence": "medium", "note": "다른 해설 페이지에서 확인된 관계"}]}</script>
+<script type="application/ld+json" id="kg-ld">{"@context":{"@vocab":"urn:lab:","lab":"urn:lab:","skos":"http://www.w3.org/2004/02/skos/core#","schema":"https://schema.org/","dct":"http://purl.org/dc/terms/","prov":"http://www.w3.org/ns/prov#","rdfs":"http://www.w3.org/2000/01/rdf-schema#"},"@graph":[{"@id":"urn:lab:page/04","@type":["schema:LearningResource","schema:WebPage"],"schema:name":"추론 엔지니어링 주제 안내","schema:dateCreated":"2026-11-24","schema:version":"1.1","dct:isPartOf":"Inference Korea 스터디 보드","schema:about":[{"@id":"lab:concept/inference"},{"@id":"lab:concept/inference-engineering"},{"@id":"lab:concept/inference-engine"}],"schema:educationalLevel":"입문~중급","dct:source":[]},{"@id":"lab:concept/inference","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론","@language":"ko"},{"@value":"inference","@language":"en"}],"skos:definition":[{"@value":"생성 AI 모델을 서비스에서 돌리는 과정.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#vs-h","lab:prerequisiteOf":[{"@id":"lab:concept/inference-engineering"}]},{"@id":"lab:concept/inference-engineering","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔지니어링","@language":"ko"},{"@value":"inference engineering","@language":"en"}],"skos:definition":[{"@value":"CUDA부터 쿠버네티스까지, 생성 AI 서비스를 더 빠르고 싸고 안정적으로 만드는 일.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"explained","lab:page":"topic","lab:anchor":"#kg"},{"@id":"lab:concept/inference-engine","@type":["lab:Concept","skos:Concept"],"skos:prefLabel":[{"@value":"추론 엔진","@language":"ko"},{"@value":"Inference engine","@language":"en"}],"skos:definition":[{"@value":"규칙을 사실과 맞춰 보며 결론을 이어 붙이는 장치.","@language":"ko"}],"lab:level":2,"lab:status":"known","lab:confidence":"medium","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#p-h","lab:broader":[{"@id":"lab:topic/rule-vs-learning"}],"skos:broader":[{"@id":"lab:topic/rule-vs-learning"}]},{"@id":"lab:topic/rule-vs-learning","@type":["lab:Topic","skos:Concept"],"skos:prefLabel":[{"@value":"규칙 기반 vs 학습 기반","@language":"ko"},{"@value":"Rule-based vs learned systems","@language":"en"}],"lab:level":1,"lab:status":"known","lab:confidence":"high","lab:coverage":"mentioned","lab:page":"topic","lab:anchor":"#kg"}]}</script>
+<script type="application/json" id="refs-csl">[]</script>
+<script type="application/json" id="page-meta">{"title": "推論エンジニアリングのテーマ案内", "number": "04", "series": "Inference Korea Study Board", "date": "2026-11-24", "version": "1.1", "creator": [{"name": "안상선", "role": "author"}], "contributor": [{"name": "AI 보조 제작", "role": "assistant"}], "about": ["lab:concept/inference", "lab:concept/inference-engineering", "lab:concept/inference-engine"], "basedOn": [], "educationalLevel": "입문~중급", "license": "", "url": "https://adminmrobo.github.io/inference_korea_study_page/topic.html", "registry": "KG_00_registry 0.3", "seeAlso": "", "suggestedCitation": "アン・サンソン (2026). 推論エンジニアリングのテーマ案内. Inference Korea スタディボード, v1.1.", "title_ko": "추론 엔지니어링 주제 안내", "series_ko": "Inference Korea 스터디 보드", "suggestedCitation_ko": "안상선 (2026). 추론 엔지니어링 주제 안내. Inference Korea 스터디 보드, v1.1.", "language": ["ja"], "translationOf": "topic.html"}</script>
+<!-- /lab-kg:body -->
+<footer><div class="wrap">
+  <p>教材：<a href="https://www.baseten.co/inference-engineering/" target="_blank" rel="noopener">Kiely, P. (2026). Inference engineering. Baseten Books.</a> 章のタイトルと節の名前は教材のオンライン版に従いました。たとえ話と実験室の数値は、このボードで作った説明用です。</p>
+  <p><span class="sync" data-sync></span></p>
+  <p class="credit" data-credit>Page by Reon Ahn (Ahn, Sang-Sun) · Contact sangsun.ahn@m-robo.com · Homepage <a href="https://www.ahnboat.xyz" target="_blank" rel="noopener">www.ahnboat.xyz</a></p>
+</div></footer>
+
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/board.js"></script>
+<script>
+(function(){
+  var B=window.Board,S=B.S,esc=B.esc;
+
+  /* ---------- 실험실 (설명용 모형) ---------- */
+  var $=function(id){return document.getElementById(id);};
+  function model(inp,out,b){
+    var prefill=25+inp*b/40;                       // ms, 계산량 ∝ 입력 토큰 × 손님 수
+    var step=18+0.4*b+0.00025*b*(inp+out/2);       // ms, 가중치 읽기 + 배치 오버헤드 + KV 캐시 읽기
+    var total=prefill+out*step;
+    return {ttft:prefill,step:step,total:total,thr:b*out/(total/1000)};
+  }
+  function fmtMs(ms){return ms<1000?Math.round(ms)+'ms':(ms/1000).toFixed(ms<10000?2:1)+'s';}
+  function readUI(){
+    var i=+$('inTok').value,o=+$('outTok').value,b=+$('batch').value;
+    $('inTokV').textContent=i.toLocaleString()+' トークン';$('outTokV').textContent=o.toLocaleString()+' トークン';$('batchV').textContent=b+'人';
+    return {i:i,o:o,b:b};
+  }
+  function showMetrics(){
+    var u=readUI(),m=model(u.i,u.o,u.b);
+    $('mTtft').textContent=fmtMs(m.ttft);$('mItl').textContent=fmtMs(m.step);$('mTot').textContent=fmtMs(m.total);$('mThr').textContent=Math.round(m.thr).toLocaleString();
+    drawChart(u);
+  }
+  function drawChart(u){
+    var W=520,H=210,L=52,R=52,T=12,Bt=34,xs=[],i;
+    for(i=1;i<=64;i++)xs.push(i);
+    var thr=xs.map(function(b){return model(u.i,u.o,b).thr;}),lat=xs.map(function(b){return model(u.i,u.o,b).total/1000;});
+    function nice(v){var p=Math.pow(10,Math.floor(Math.log10(v))),n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p;}
+    var tMax=nice(Math.max.apply(null,thr)),lMax=nice(Math.max.apply(null,lat));
+    var X=function(b){return L+(b-1)/63*(W-L-R);},Yt=function(v){return T+(1-v/tMax)*(H-T-Bt);},Yl=function(v){return T+(1-v/lMax)*(H-T-Bt);};
+    var g='';
+    for(i=0;i<=4;i++){var y=T+i/4*(H-T-Bt);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="var(--dash)" stroke-width="1" opacity=".6"/>'+
+      '<text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+Math.round(tMax*(1-i/4)).toLocaleString()+'</text>'+
+      '<text x="'+(W-R+6)+'" y="'+(y+4)+'">'+(function(v){return Number.isInteger(v)?v:v.toFixed(1);})(lMax*(1-i/4))+'s</text>';}
+    [1,16,32,48,64].forEach(function(b){g+='<text x="'+X(b)+'" y="'+(H-Bt+16)+'" text-anchor="middle">'+b+'</text>';});
+    g+='<text x="'+((L+W-R)/2)+'" y="'+(H-4)+'" text-anchor="middle">同時のお客さん数</text>';
+    var pt=xs.map(function(b,k){return X(b)+','+Yt(thr[k]);}).join(' '),pl=xs.map(function(b,k){return X(b)+','+Yl(lat[k]);}).join(' ');
+    g+='<polygon points="'+X(1)+','+(H-Bt)+' '+pt+' '+X(64)+','+(H-Bt)+'" fill="var(--pink)" opacity=".12"/>';
+    g+='<polyline points="'+pt+'" fill="none" stroke="var(--pink)" stroke-width="3"/>';
+    g+='<polyline points="'+pl+'" fill="none" stroke="var(--teal)" stroke-width="3" stroke-dasharray="7 5"/>';
+    var cx=X(u.b);
+    g+='<line x1="'+cx+'" x2="'+cx+'" y1="'+T+'" y2="'+(H-Bt)+'" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yt(thr[u.b-1])+'" r="5.5" fill="var(--pink)" stroke="var(--line)" stroke-width="2"/>';
+    g+='<circle cx="'+cx+'" cy="'+Yl(lat[u.b-1])+'" r="5.5" fill="var(--teal)" stroke="var(--line)" stroke-width="2"/>';
+    $('chart').innerHTML=g;
+  }
+  var WORDS='推論は、学習が終わったモデルにリクエストごとに答えを作らせる仕事です。速く、安く、正確に、の3つを同時に合わせる必要があります。質問が長いと最初の一文字が遅れ、回答が長いと終わるまでの時間が延びます。お客さんをたくさん受けるとGPUは忙しくなりますが、お一人おひとりは少し長く待つことになります。だからキャッシュを使い、精度を下げ、仕事を分けるのです。ピヨ！'.split(' ');
+  var timer=null;
+  function play(){
+    clearTimeout(timer);
+    var u=readUI(),m=model(u.i,u.o,u.b),sp=$('speech'),pb=$('pBar'),db=$('dBar');
+    var show=Math.min(u.o,40),scale=Math.min(1,2200/m.ttft); // 화면용으로 시간을 줄여 보여 줌
+    pb.style.transition='none';db.style.transition='none';pb.style.width='0';db.style.width='0';
+    sp.innerHTML='<span style="color:var(--muted)">プリが質問の '+u.i.toLocaleString()+'トークンを飲み込み中…</span>';
+    $('play').disabled=true;
+    setTimeout(function(){
+      var pt=Math.max(300,m.ttft*scale);
+      pb.style.transition='width '+pt+'ms linear';pb.style.width='100%';
+      timer=setTimeout(function(){
+        sp.innerHTML='';var k=0,gap=Math.max(45,Math.min(260,m.step*3));
+        (function next(){
+          var old=sp.querySelector('.new');if(old)old.classList.remove('new');
+          if(k<show){
+            var s=document.createElement('span');s.className='tk new';s.textContent=WORDS[k%WORDS.length];sp.appendChild(s);sp.appendChild(document.createTextNode(' '));
+            k++;db.style.transition='width '+gap+'ms linear';db.style.width=(k/show*100)+'%';timer=setTimeout(next,gap);
+          }else{
+            if(u.o>show){var e=document.createElement('span');e.style.color='var(--muted)';e.textContent='…（以下 '+(u.o-show)+'トークン省略）';sp.appendChild(e);}
+            $('play').disabled=false;
+          }
+        })();
+      },pt);
+    },30);
+  }
+  ['inTok','outTok','batch'].forEach(function(id){$(id).addEventListener('input',showMetrics);});
+  $('play').addEventListener('click',play);
+  showMetrics();
+
+  /* ---------- 책 지도 ---------- */
+  var CH_DESC={0:'推論とは何か、なぜ今重要になったのか、本全体の問題意識。',1:'最適化の前に「最高」の基準を：アプリの性格、モデル選択、遅延・処理量の測定。',2:'LLMはトークンを一つずつ、画像モデルはノイズを取り除きながら生成する。ボトルネックの計算とアテンションの最適化。',3:'推論はアクセラレータの上で動く。GPUの構造と世代、インスタンス、他のアクセラレータ、ローカル推論。',4:'ハードウェアより速く変わるソフトウェア。CUDAから推論エンジン、Dynamo、ベンチマークと負荷テストまで。',5:'速度は手法を重ねて得る。量子化、投機的デコード、キャッシュ、並列化、段階の分離。',6:'テキストの向こうへ：視覚・言語、埋め込み、音声認識・合成、画像・動画生成。',7:'実際の規模で動かすときの問題：コンテナ、自動スケーリング、マルチクラウド、テストとデプロイ、クライアントのコード。'};
+  $('chmap').innerHTML=S.chapters.map(function(c){
+    var ss=S.sessions.filter(function(s){return s.chapters.indexOf(c.no)>=0;});
+    return '<article class="card chc"><span class="no">'+c.no+'</span><h3>'+esc(c.en)+'<small>'+esc(B.chName(c))+'</small></h3><p>'+esc(CH_DESC[c.no])+'</p>'+
+      (c.sections.length?'<ul>'+c.sections.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+
+      '<div class="foot">'+ss.map(function(s){return '<a href="schedule.html#s'+s.no+'">'+s.no+'Session · '+B.fmtDate(s).split(' (')[0].split('（')[0]+'</a>';}).join('')+'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">原文 ↗</a></div></article>';
+  }).join('');
+
+  /* ---------- 용어 ---------- */
+  var G=[
+    ['推論','Inference','学習が終わったモデルに入力を入れて出力を得ること。サービスのコストの大部分がここで出ていく。','学校を卒業したヒヨコが実戦でピヨピヨ。',[1]],
+    ['遅延','Latency','リクエストを送ってから応答を受け取るまでにかかる時間。最初のトークンまでの時間と全体の時間に分けて見る。','お客さんが答えを待った時間。',[1]],
+    ['処理量','Throughput','決まった時間に処理できる量。毎秒のトークン数や毎秒のリクエスト数で測る。','ピヤックコアが1秒間に出せるすべてのピヨピヨの合計。',[1,9]],
+    ['TTFT','Time to First Token','リクエスト後、最初のトークンが出るまでの時間。主にプリフィル段階が決める。チャットで「反応が速い」と感じるかどうかを左右する。','プリが質問を全部飲み込み、デコが最初の声を出すまで。',[1,2]],
+    ['トークン','Token','モデルが読み書きする単位の小さなかけら。単語一つが複数トークンになることもある。','ピヤックコアが一度に受け取るエサ一粒。',[2]],
+    ['プリフィル','Prefill','入力トークン全体を一度に処理する段階。計算量が多く、演算性能に縛られやすい。','プリが質問をひと口でゴクリ。',[2]],
+    ['デコード','Decode','出力トークンを一つずつ作る段階。毎ステップで重みを読む必要があるため、メモリ帯域に縛られやすい。','デコが一粒ずつピヨピヨ。',[2]],
+    ['KVキャッシュ','KV Cache','それまでに計算したトークンのKey・Valueを保存しておき、再利用するメモリ。再計算は不要になるが、メモリを多く使う。','デコが今言ったことを書きとめておくノート。',[2,5,7]],
+    ['アテンション','Attention','トークンごとに、前のどのトークンをどれだけ参照するかを計算する演算。文脈が長くなるほどコストが大きくなる。','ピヨピヨする前に、ノートのどの行を見るかを選ぶこと。',[2,3]],
+    ['メモリ帯域','Memory Bandwidth','メモリから演算装置へデータを運ぶ速さ。デコードの速度をよく決める。','エサ倉庫からくちばしまでつながる通路の太さ。',[3,4]],
+    ['ルーフライン / 演算強度','Roofline / Arithmetic Intensity','バイトを1つ運ぶ間に何回演算するかで、仕事が計算に縛られているかメモリに縛られているかを判断する図。','くちばしが遅いのか、通路が細いのかを見分けるグラフ。',[3,4]],
+    ['推論エンジン','Inference Engine','モデルを受け取り、リクエストを効率よく処理するソフトウェア。vLLM、SGLang、TensorRT-LLMなど。','ピヤックコアの心臓を動かすエンジン。',[5]],
+    ['量子化','Quantization','重みや活性値をより少ないビット（例：16ビット → 8ビット、4ビット）で表し、メモリと時間を節約する手法。品質の低下も合わせて確認する必要がある。','エサの粒を細かく砕いて、通路でより多く送る。',[6]],
+    ['投機的デコード','Speculative Decoding','速い方法で複数のトークンを先に予想し、大きなモデルが一度にチェックして合う分だけ受け入れる手法。','エンジが次の言葉をこっそり予告し、ピヤックコアが「そうそう」と受け流す。',[6]],
+    ['プレフィックスキャッシング','Prefix Caching','複数のリクエストが同じ前半部分（システムプロンプトなど）を共有するとき、その部分のKVキャッシュを再利用する手法。','毎回する挨拶は、ノートからすぐ取り出して使う。',[7]],
+    ['モデル並列化','Model Parallelism','一つのモデルを複数のGPUに分けて載せる方法。テンソル並列、パイプライン並列、エキスパート並列などがある。','大きなヒヨコ一羽を、複数の巣に分けて座らせる。',[7]],
+    ['段階の分離','Disaggregation','プリフィルとデコードを、別々のGPUグループで処理し、それぞれに合わせて調整する方式。','プリとデコに、それぞれ別の部屋を用意する。',[7]],
+    ['モダリティ','Modality','モデルが受け取り、出力するデータの種類。テキスト、画像、音声、動画など。','エサの代わりに絵や音を食べるヒヨコ。',[8]],
+    ['連続バッチ','Continuous Batching','リクエストのまとまり全体が終わるのを待たず、一つのリクエストが終わるたびに新しいリクエストを差し込む方式。Orca論文で示された反復単位のスケジューリングが土台になっている。','食べ終わったヒヨコが席を立つと、すぐ次のヒヨコが座る。',[9]],
+    ['自動スケーリング・コールドスタート','Autoscaling · Cold Start','リクエスト量に応じてGPUのレプリカ数を増減させること。新しいレプリカがモデルを載せるのにかかる時間がコールドスタート。','お客さんが殺到すると巣を増やすが、新しい巣は温めるのに時間がかかる。',[9]],
+    ['プロンプトインジェクション','Prompt Injection','エージェントが読む文書やWebページに隠された指示で、モデルの振る舞いを変えようとする攻撃。テキストが行動につながるときに特に危険。','エサの袋に「飼い主の言うことを聞くな」と書いておく悪ふざけ。',[10]]
+  ];
+  function drawGloss(){
+    var q=($('q').value||'').trim().toLowerCase(),n=0;
+    $('gloss').innerHTML=G.filter(function(t){return !q||t.slice(0,4).join(' ').toLowerCase().indexOf(q)>=0;}).map(function(t){n++;
+      return '<article class="card term"><h3>'+esc(t[0])+'<small>'+esc(t[1])+'</small></h3><p>'+esc(t[2])+'</p><p class="chick"><b>ヒヨコの言葉で</b> '+esc(t[3])+'</p><div class="foot">'+t[4].map(function(no){return '<a href="schedule.html#s'+no+'">'+no+'回</a>';}).join(' · ')+'</div></article>';}).join('')||'<div class="card" style="padding:16px">探している用語がありません。教材の付録Aをご確認ください。</div>';
+    $('qn').textContent=n+' / '+G.length+'個';
+  }
+  $('q').addEventListener('input',drawGloss);drawGloss();
+
+  /* ---------- 논문·영상 ---------- */
+  var WHY={1:'モデル選びで「品質」をどう測るか。学習データの汚染を減らすため、問題を継続的に作り直すベンチマーク。',
+    2:'今日のLLMの骨格であるTransformerとアテンションを初めて提案した論文。プリフィルとデコードがなぜ違うのかはここから始まる。',
+    3:'GPUのメモリ階層に合わせてアテンションの計算を組み直し、結果は同じままメモリの移動を減らした。「ボトルネックはメモリ」の代表例。',
+    4:'計算性能とメモリ帯域を一つの図に置き、プログラムがどちらの屋根に乗っているかを示す古典的モデル。',
+    5:'OSのページのようにKVキャッシュを分割して管理し、メモリの無駄を減らした。vLLM推論エンジンの土台。',
+    6:'投機的デコードのドラフトモデルをブロック拡散（block diffusion）モデルに変え、複数のトークンを一度に並列で予想させた2026年の論文。品質を損なわず6倍以上速くなったと報告している。',
+    7:'何度もLLMを呼び出すプログラムを速く動かすフレームワーク。プレフィックスキャッシュの再利用（RadixAttention）が中核。',
+    8:'画像エンコーダと言語モデルをつなぎ、視覚的な指示に従わせる視覚・言語モデル。画像トークンが推論コストにどう加わるかが見られる。',
+    9:'要求単位ではなく、トークン生成の一歩ごとにスケジューリングするアイデアを提案。連続バッチの出発点。',
+    10:'ツールを使うLLMエージェントが、プロンプトインジェクションにどれだけ耐えられるかを測る環境。「From Text to Action」を運用するときのセキュリティ問題。'};
+  $('shelf').innerHTML=S.sessions.map(function(s){var p=s.paperInfo;
+    return '<article class="card paper"><div class="yr">'+s.no+'回<b>'+String(p.year).slice(2)+'</b>\''+'</div><div><h3><a href="'+esc(p.url)+'" target="_blank" rel="noopener">'+esc(p.short)+'</a></h3><p class="t">'+esc(p.title)+' ('+p.year+')</p><p class="why">'+esc(WHY[s.no]||'')+'</p><p class="t" style="margin-top:6px">論文発表：'+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">募集中</b>')+'</p></div></article>';}).join('');
+  var seen={},vids=[];
+  S.sessions.forEach(function(s){if(!s.video)return;var k=s.video.url;if(!seen[k]){seen[k]={v:s.video,no:[]};vids.push(seen[k]);}seen[k].no.push(s.no);});
+  $('vids').innerHTML=vids.map(function(x){return '<li><small>'+x.no.join('·')+'回</small><a href="'+esc(x.v.url)+'" target="_blank" rel="noopener">'+esc(x.v.title.replace(' (Review)',''))+'</a></li>';}).join('');
+  B.onUpdate(function(){
+    $('shelf').querySelectorAll('.paper').forEach(function(el,i){var s=S.sessions[i],t=el.querySelectorAll('.t')[1];if(t)t.innerHTML='論文発表：'+(s.paper?esc(B.name(s.paper)):'<b style="color:var(--pink-ink)">募集中</b>');});
+  });
+})();
+</script>
+<!-- lab-kg:script -->
+<script src="../kg/kgx.ja.js"></script>
+<!-- /lab-kg:script -->
+</body>
+</html>
